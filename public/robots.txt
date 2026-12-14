@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /lesson/
+Disallow: /auth-callback
+Disallow: /account
+Disallow: /partner
+
+Sitemap: https://limba-romana.com/sitemap.xml
