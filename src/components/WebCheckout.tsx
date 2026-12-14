@@ -59,8 +59,9 @@ export function WebCheckout() {
 
   const plans = WEB_PLANS;
   const selected = plans.find((p) => p.id === chosen) ?? plans[0];
-  const name = (id: WebPlanId) => (id === 'year' ? t.planYearly : id === 'month' ? t.planMonthly : t.planLifetime);
-  const note = (id: WebPlanId) => (id === 'year' ? t.webYear : id === 'month' ? t.webMonth : t.once);
+  const name = (id: WebPlanId) =>
+    id === 'year' ? t.planYearly : id === 'quarter' ? t.planQuarter : id === 'month' ? t.planMonthly : t.planLifetime;
+  const note = (id: WebPlanId) => (id === 'year' ? t.webYear : id === 'quarter' ? t.webQuarter : id === 'month' ? t.webMonth : t.once);
 
   // monobank: the server opens an invoice tied to this account and returns its payment page.
   const buy = async () => {

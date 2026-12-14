@@ -4,7 +4,7 @@
 // Every status change is recorded; `success` opens Premium, `reversed` closes it.
 import { createClient } from '@supabase/supabase-js';
 
-import { MONO_OFFERS } from '../src/engine/webPlans';
+import { minEur, MONO_OFFERS } from '../src/engine/webPlans';
 import { creditPartner, markPaid, markRefunded } from './_premium';
 import { CCY, verifyMonoSign } from './_mono';
 
@@ -73,8 +73,9 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (inv.status !== 'success' || row.status !== 'pending') return json({ ok: true, status: inv.status });
 
-  // The invoice was made for this plan's price; anything less is not this plan.
-  if (inv.ccy !== CCY.EUR || (inv.amount ?? 0) < Math.round(plan.eur * 100)) {
+  // The invoice was made for this plan's price (or an earlier one, if it was opened before a
+  // price change); anything less is not this plan.
+  if (inv.ccy !== CCY.EUR || (inv.amount ?? 0) < Math.round(minEur(plan) * 100)) {
     console.error('[mono] amount mismatch', inv.invoiceId, inv.amount, inv.ccy);
     return json({ ok: true, matched: false, reason: 'amount' });
   }
@@ -83,6 +84,6 @@ export async function POST(request: Request): Promise<Response> {
     console.error('[mono] premium update', err);
     return json({ error: 'Could not update' }, 500);
   }
-  await creditPartner(db, row, plan, plan.eur, 'EUR');
+  await creditPartner(db, row, plan, amount ?? plan.eur, 'EUR');
   return json({ ok: true, paid: true, plan: plan.id });
 }

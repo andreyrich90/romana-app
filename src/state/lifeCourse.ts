@@ -7,7 +7,7 @@ import { usePremium } from './premium';
 /**
  * Whether the learner has the premium course: Premium of any kind (Google Play, the site, a gift —
  * those who bought Premium keep the course with it), or the course itself (`has_life_course()`,
- * supabase/life_course.sql): bought on the site for €20, or given by e-mail. Answers are remembered
+ * supabase/life_course.sql): given by e-mail, or a course purchase from when it was sold on its own. Answers are remembered
  * per account for the session, so moving between lessons does not ask again.
  */
 const known = new Map<string, boolean>();

@@ -82,7 +82,7 @@ export default function PartnerScreen() {
 
   const planName = (product: string) => {
     const plan = planOfProduct(product);
-    return plan === 'year' ? t.planYearly : plan === 'month' ? t.planMonthly : plan === 'lifetime' ? t.planLifetime : product;
+    return plan === 'year' ? t.planYearly : plan === 'quarter' ? t.planQuarter : plan === 'month' ? t.planMonthly : plan === 'lifetime' ? t.planLifetime : product;
   };
   const sourceName = (source: string) => (source === 'web' ? t.partnerWeb : t.partnerPlay);
 
@@ -91,7 +91,7 @@ export default function PartnerScreen() {
     const mine = sales.filter((x) => code === null || x.code === code);
     const amounts = (k: 'revenue' | 'earned' | 'revenue_month' | 'earned_month') => mine.map((x) => ({ currency: x.currency, value: x[k] }));
     // How many of each package, Google Play and the site together.
-    const count = (plan: 'month' | 'year' | 'lifetime', k: 'sold' | 'sold_month') =>
+    const count = (plan: 'month' | 'quarter' | 'year' | 'lifetime', k: 'sold' | 'sold_month') =>
       mine.filter((x) => planOfProduct(x.product) === plan).reduce((n, x) => n + x[k], 0);
     // One line per package and source, the links added together.
     type Line = { product: string; source: string; sold: number; soldMonth: number; revenue: { currency: string; value: number }[]; earned: { currency: string; value: number }[] };
@@ -102,6 +102,7 @@ export default function PartnerScreen() {
       ['premium_monthly', 'play', 'EUR'],
       ['premium_lifetime', 'play', 'EUR'],
       ['web_year', 'web', 'EUR'],
+      ['web_quarter', 'web', 'EUR'],
       ['web_month', 'web', 'EUR'],
       ['web_lifetime', 'web', 'EUR'],
     ] as const) {
@@ -116,7 +117,7 @@ export default function PartnerScreen() {
       line.earned.push({ currency: x.currency, value: x.earned });
       lines.set(key, line);
     }
-    const order = (p: string) => ['year', 'month', 'lifetime'].indexOf(planOfProduct(p) ?? '');
+    const order = (p: string) => ['year', 'quarter', 'month', 'lifetime'].indexOf(planOfProduct(p) ?? '');
     const sorted = [...lines.values()].sort((a, b) => a.source.localeCompare(b.source) || order(a.product) - order(b.product));
     return (
       <View style={{ gap: 10 }}>
@@ -137,9 +138,10 @@ export default function PartnerScreen() {
           </Text>
         </View>
         <View style={s.grid}>
-          {metric(t.planMonthly, count('month', 'sold'), count('month', 'sold_month'), t.partnerMonth, true)}
-          {metric(t.planYearly, count('year', 'sold'), count('year', 'sold_month'), t.partnerMonth, true)}
-          {metric(t.planLifetime, count('lifetime', 'sold'), count('lifetime', 'sold_month'), t.partnerMonth, true)}
+          {metric(t.planMonthly, count('month', 'sold'), count('month', 'sold_month'), t.partnerMonth)}
+          {metric(t.planQuarter, count('quarter', 'sold'), count('quarter', 'sold_month'), t.partnerMonth)}
+          {metric(t.planYearly, count('year', 'sold'), count('year', 'sold_month'), t.partnerMonth)}
+          {metric(t.planLifetime, count('lifetime', 'sold'), count('lifetime', 'sold_month'), t.partnerMonth)}
         </View>
         <View style={[s.table, { backgroundColor: c.surface, borderColor: c.line }]}>
           <Text style={[s.metricLabel, { color: c.muted }]}>{t.partnerByPlan}</Text>

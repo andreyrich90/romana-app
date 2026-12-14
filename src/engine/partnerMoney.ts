@@ -35,11 +35,12 @@ export function moneyAll(items: Amount[]): string {
   return sums.length ? sums.map(moneyLabel).join(' + ') : '0';
 }
 
-export type PlanKind = 'month' | 'year' | 'lifetime';
+export type PlanKind = 'month' | 'quarter' | 'year' | 'lifetime';
 
-/** Google Play's product ids and the site's web_<plan> both name one of three packages. */
+/** Google Play's product ids and the site's web_<plan> name one of the packages (the quarter is the site's only). */
 export function planOfProduct(product: string): PlanKind | null {
   if (product === 'premium_monthly' || product === 'web_month') return 'month';
+  if (product === 'web_quarter') return 'quarter';
   if (product === 'premium_yearly' || product === 'web_year') return 'year';
   if (product === 'premium_lifetime' || product === 'web_lifetime') return 'lifetime';
   return null;
