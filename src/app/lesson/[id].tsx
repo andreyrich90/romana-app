@@ -11,6 +11,7 @@ import { Button, SpeakButton, Title } from '../../components/ui';
 import { findCard } from '../../content/cards';
 import { findCitizenship, isCitizenship } from '../../content/citizenship';
 import { findLesson } from '../../content/course';
+import { isLifeFree, isLifeSession, LIFE_PRACTICE, lifeSession } from '../../content/life';
 import type { Lesson } from '../../content/types';
 import { check, isGraded, reveal, type Answer, type Verdict } from '../../engine/check';
 import { current, isFinished, isOut, reduce, result, startSession, type Session } from '../../engine/session';
@@ -31,6 +32,7 @@ export default function LessonScreen() {
   if (id === WALLET_ID) return <WalletScreen />;
   if (isCardSession(id)) return <CardScreen id={id} />;
   if (isCitizenship(id)) return <CitizenshipLesson id={id} />;
+  if (isLifeSession(id)) return <LifeLesson id={id} />;
   return <CourseLesson id={id} />;
 }
 
@@ -79,6 +81,18 @@ function PracticeScreen() {
   if (!lesson) return <Missing />;
   const again = () => (premium ? setAttempt((n) => n + 1) : router.replace({ pathname: '/premium', params: { reason: 'practice' } }));
   return <Player key={attempt} lesson={lesson} onRestart={again} />;
+}
+
+/** «Румынский для жизни»: a lesson's practice or a unit's test; only the free lesson needs no Premium. */
+function LifeLesson({ id }: { id: string }) {
+  const lesson = useMemo(() => lifeSession(id), [id]);
+  const { ready, premium } = usePremium();
+  const [attempt, setAttempt] = useState(0);
+  if (!lesson) return <Missing />;
+  if (!ready) return null;
+  const free = id.startsWith(LIFE_PRACTICE) && isLifeFree(id.slice(LIFE_PRACTICE.length));
+  if (!premium && !free) return <ToPremium reason="lesson" />;
+  return <Player key={attempt} lesson={lesson} onRestart={() => setAttempt((n) => n + 1)} />;
 }
 
 /** Citizenship lessons are Premium as a whole. */

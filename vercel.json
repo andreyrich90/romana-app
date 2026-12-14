@@ -8,6 +8,7 @@
   "rewrites": [
     { "source": "/card/:id", "destination": "/card/[id]" },
     { "source": "/blog/:slug", "destination": "/blog/[slug]" },
+    { "source": "/course/:id", "destination": "/course/[id]" },
     { "source": "/lesson/:id", "destination": "/lesson/[id]" },
     { "source": "/r/:code", "destination": "/r/[code]" }
   ]

@@ -1,6 +1,7 @@
 import { usePathname } from 'expo-router';
 
 import { findArticle } from '../content/articles';
+import { findLifeLesson } from '../content/life';
 import { findCard } from '../content/cards';
 import { Seo } from './Seo';
 
@@ -33,6 +34,11 @@ const PAGES: Record<string, { title: string; description: string }> = {
     description:
       'Статьи о румынском языке на русском и украинском: как выучить румынский с нуля, алфавит и произношение, нужные фразы для жизни в Румынии, подготовка к гражданству.',
   },
+  '/course': {
+    title: 'Румынский для жизни — курс по ситуациям с уроками и тестами | Română',
+    description:
+      'Курс румынского для жизни в Румынии на русском и украинском: знакомство, учреждения, работа, врач, жильё. Слова с озвучкой, диалоги, чтение, грамматика и тесты.',
+  },
   '/privacy': { title: 'Политика конфиденциальности | Română', description: 'Как Română обращается с вашими данными.' },
 };
 
@@ -55,6 +61,16 @@ export function RouteSeo() {
   }
   const article = path.startsWith('/blog/') ? findArticle(decodeURIComponent(path.slice(6))) : undefined;
   if (article) return <Seo title={`${article.title} | Română`} description={article.description} path={`/blog/${article.slug}`} />;
+  const life = path.startsWith('/course/') ? findLifeLesson(decodeURIComponent(path.slice(8))) : undefined;
+  if (life) {
+    return (
+      <Seo
+        title={`${life.title.ru} — румынский для жизни | Română`}
+        description={life.summary.ru}
+        path={`/course/${life.id}`}
+      />
+    );
+  }
   const page = PAGES[path];
   if (page) return <Seo title={page.title} description={page.description} path={path} />;
   return <Seo title="Română — румынский язык" noindex={HIDDEN.test(path) || !path.startsWith('/')} />;

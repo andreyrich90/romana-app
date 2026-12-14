@@ -38,6 +38,8 @@ export default function RootLayout() {
                 <Stack.Screen name="card/[id]" />
                 <Stack.Screen name="blog/index" />
                 <Stack.Screen name="blog/[slug]" />
+                <Stack.Screen name="course/index" />
+                <Stack.Screen name="course/[id]" />
                 <Stack.Screen name="account" />
                 <Stack.Screen name="privacy" />
                 <Stack.Screen name="delete-account" />

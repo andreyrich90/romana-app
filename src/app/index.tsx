@@ -211,6 +211,21 @@ export default function Home() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            onPress={() => router.push('/course')}
+            style={({ pressed }) => [
+              s.practice,
+              { backgroundColor: c.surface, borderColor: c.blue },
+              pressed && { transform: [{ translateY: 2 }] },
+            ]}
+          >
+            <Text style={s.practiceIcon}>🎓</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.practiceTitle, { color: c.ink }]}>{t.courseHome}</Text>
+              <Text style={[s.practiceSub, { color: c.muted }]}>{t.courseHomeSub}</Text>
+            </View>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
             onPress={() => router.push('/blog')}
             style={({ pressed }) => [
               s.practice,
