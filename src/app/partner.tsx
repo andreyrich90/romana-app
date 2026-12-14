@@ -101,9 +101,9 @@ export default function PartnerScreen() {
       ['premium_yearly', 'play', 'EUR'],
       ['premium_monthly', 'play', 'EUR'],
       ['premium_lifetime', 'play', 'EUR'],
-      ['web_year', 'web', 'USD'],
-      ['web_month', 'web', 'USD'],
-      ['web_lifetime', 'web', 'USD'],
+      ['web_year', 'web', 'EUR'],
+      ['web_month', 'web', 'EUR'],
+      ['web_lifetime', 'web', 'EUR'],
     ] as const) {
       lines.set(`${planOfProduct(product)}|${source}`, { product, source, sold: 0, soldMonth: 0, revenue: [{ currency, value: 0 }], earned: [{ currency, value: 0 }] });
     }
