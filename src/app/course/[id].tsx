@@ -275,6 +275,7 @@ function Reading({ lang, ui, r }: { lang: Lang; ui: Ui; r: { title: { ru: string
       <View style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
         <View style={s.wordRow}>
           <Text style={[s.h2, { color: c.ink, flex: 1 }]}>{r.title[lang]}</Text>
+          <SpeakButton text={r.text} size={40} />
           <SpeakButton text={r.text} size={40} slow />
         </View>
         {r.text.split('\n\n').map((p, i) => (

@@ -123,16 +123,20 @@ export function Title({ children, style }: { children: ReactNode; style?: StyleP
   return <Text style={[s.title, { color: c.ink }, style]}>{children}</Text>;
 }
 
-/** Renders `**bold**` spans, the only markup lesson copy uses. */
+/** Renders `**bold**` (highlighted) and `*italic*` (Romanian examples) spans. */
 export function RichText({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
   const c = usePalette();
-  const parts = children.split(/\*\*(.+?)\*\*/g);
+  const parts = children.split(/(\*\*.+?\*\*|\*[^*\s][^*]*?\*)/g);
   return (
     <Text style={[s.body, { color: c.ink }, style]}>
       {parts.map((p, i) =>
-        i % 2 ? (
+        p.startsWith('**') && p.endsWith('**') && p.length > 4 ? (
           <Text key={i} style={{ fontWeight: '700', color: c.blue }}>
-            {p}
+            {p.slice(2, -2)}
+          </Text>
+        ) : p.length > 2 && p.startsWith('*') && p.endsWith('*') ? (
+          <Text key={i} style={{ fontStyle: 'italic', fontWeight: '600' }}>
+            {p.slice(1, -1)}
           </Text>
         ) : (
           p
