@@ -14,11 +14,18 @@ export const SITE_URL =
     : (process.env.EXPO_PUBLIC_SITE_URL ?? 'https://limba-romana.com');
 
 /**
+ * The website's static build renders every page in Node, where there is no window and no
+ * browser storage; the client would read its saved session there and crash the build.
+ * Pages are rendered as for a guest, and the browser creates the client as usual.
+ */
+const rendering = Platform.OS === 'web' && typeof window === 'undefined';
+
+/**
  * `null` when the build has no Supabase keys: the app then works exactly as before,
  * as a guest with progress kept on the device, and the account button is hidden.
  */
 export const supabase: SupabaseClient | null =
-  url && anonKey
+  url && anonKey && !rendering
     ? createClient(url, anonKey, {
         auth: {
           storage: AsyncStorage,
