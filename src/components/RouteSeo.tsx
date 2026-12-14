@@ -57,5 +57,5 @@ export function RouteSeo() {
   if (article) return <Seo title={`${article.title} | Română`} description={article.description} path={`/blog/${article.slug}`} />;
   const page = PAGES[path];
   if (page) return <Seo title={page.title} description={page.description} path={path} />;
-  return <Seo title="Română — румынский язык" noindex={HIDDEN.test(path)} />;
+  return <Seo title="Română — румынский язык" noindex={HIDDEN.test(path) || !path.startsWith('/')} />;
 }

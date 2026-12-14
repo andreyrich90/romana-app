@@ -2,13 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "buildCommand": "npx expo export --platform web --output-dir dist && cp dist/+not-found.html dist/404.html",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
     { "source": "/card/:id", "destination": "/card/[id]" },
+    { "source": "/blog/:slug", "destination": "/blog/[slug]" },
     { "source": "/lesson/:id", "destination": "/lesson/[id]" },
-    { "source": "/r/:code", "destination": "/r/[code]" },
-    { "source": "/((?!api/|_vercel/).*)", "destination": "/+not-found" }
+    { "source": "/r/:code", "destination": "/r/[code]" }
   ]
 }
