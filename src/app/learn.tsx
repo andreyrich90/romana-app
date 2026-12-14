@@ -81,9 +81,11 @@ export default function Learn() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={[s.top, { borderColor: c.line }]}>
-        <Text style={[s.logo, { color: c.ink }]}>
-          Română<Text style={{ color: c.blue }}>.</Text>
-        </Text>
+        <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="Română" hitSlop={8}>
+          <Text style={[s.logo, { color: c.ink }]}>
+            Română<Text style={{ color: c.blue }}>.</Text>
+          </Text>
+        </Pressable>
         <Pressable
           style={s.stats}
           onPress={() => router.push('/profile')}
@@ -117,9 +119,7 @@ export default function Learn() {
             onPress={() => router.push('/account')}
             style={({ pressed }) => [
               s.avatar,
-              initial
-                ? { backgroundColor: c.blue, borderColor: c.blueEdge }
-                : { backgroundColor: c.sunk, borderColor: c.line },
+              initial ? { backgroundColor: c.blue, borderColor: c.blueEdge } : { backgroundColor: c.sunk, borderColor: c.line },
               pressed && { opacity: 0.7 },
             ]}
           >
@@ -151,9 +151,7 @@ export default function Learn() {
               <Text style={[s.practiceTitle, { color: c.ink }]}>{t.practice}</Text>
               <Text style={[s.practiceSub, { color: c.muted }]}>{hasLessons ? t.practiceSub : t.practiceEmpty}</Text>
             </View>
-            {hasLessons && due > 0 && (
-              <Text style={[s.badge, { backgroundColor: c.ochre, color: c.onBlue }]}>{due}</Text>
-            )}
+            {hasLessons && due > 0 && <Text style={[s.badge, { backgroundColor: c.ochre, color: c.onBlue }]}>{due}</Text>}
           </Pressable>
           {walletCount > 0 && (
             <Pressable
@@ -266,12 +264,7 @@ export default function Learn() {
           const lead = ui === 0 || COURSE[ui - 1].level !== unit.level;
           return (
             <View key={unit.id} style={s.unitBlock} onLayout={(e) => measureUnit(unit.id, e.nativeEvent.layout.y)}>
-              <View
-                style={[
-                  s.unit,
-                  { backgroundColor: lead ? c.blue : c.surface, borderColor: lead ? c.blueEdge : c.line },
-                ]}
-              >
+              <View style={[s.unit, { backgroundColor: lead ? c.blue : c.surface, borderColor: lead ? c.blueEdge : c.line }]}>
                 <Text style={[s.unitKicker, { color: lead ? c.onBlue : c.muted }]}>
                   {unit.kicker
                     ? unit.kicker[lang]
@@ -400,7 +393,16 @@ const s = StyleSheet.create({
     paddingHorizontal: 6,
   },
   links: { flexDirection: 'row', gap: 10 },
-  link: { flex: 1, borderWidth: 2, borderBottomWidth: 4, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', gap: 2 },
+  link: {
+    flex: 1,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderRadius: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    gap: 2,
+  },
   linkIcon: { fontSize: 20 },
   linkText: { fontSize: 14, fontWeight: '700' },
   scroll: { paddingHorizontal: 16, paddingTop: 20, gap: 28 },

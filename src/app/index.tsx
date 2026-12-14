@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayCard } from '../components/DayCard';
 import { GetTheApp } from '../components/GetTheApp';
+import { PremiumPrices } from '../components/PremiumPrices';
 import { SharedTools } from '../components/SharedTools';
 import { Button } from '../components/ui';
 import { cardOfDay } from '../content/cards';
@@ -59,9 +60,11 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={[s.top, { borderColor: c.line }]}>
-        <Text style={[s.logo, { color: c.ink }]}>
-          Română<Text style={{ color: c.blue }}>.</Text>
-        </Text>
+        <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="Română" hitSlop={8}>
+          <Text style={[s.logo, { color: c.ink }]}>
+            Română<Text style={{ color: c.blue }}>.</Text>
+          </Text>
+        </Pressable>
         <Pressable
           style={s.stats}
           onPress={() => router.push('/profile')}
@@ -110,6 +113,19 @@ export default function Home() {
         <View style={{ gap: 6 }}>
           <Text style={[s.h1, { color: c.ink }]}>{t.trackTitle}</Text>
           <Text style={[s.lead, { color: c.muted }]}>{t.hubSub}</Text>
+          {!pay.premium && (
+            <Pressable
+              onPress={() => router.push('/premium')}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                s.bothPill,
+                { backgroundColor: c.ochreSoft, borderColor: c.ochre },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={[s.bothText, { color: c.ink }]}>{t.hubBothShort} ›</Text>
+            </Pressable>
+          )}
         </View>
 
         <View style={s.tracks}>
@@ -159,8 +175,9 @@ export default function Home() {
           <Text style={[s.h2, { color: c.ink }]}>{t.hubMore}</Text>
           {row('🇷🇴', `${t.czHome}${pay.premium ? '' : ' · 💎'}`, t.czHomeSub, '/citizenship')}
           {row('📰', t.blogHome, t.blogHomeSub, '/blog')}
-          {pay.available && !pay.premium && row('💎', t.homePremium, t.homePremiumSub, '/premium', c.blue)}
         </View>
+
+        <PremiumPrices />
       </ScrollView>
     </View>
   );
@@ -179,6 +196,15 @@ const s = StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingTop: 20, gap: 24, maxWidth: 960, width: '100%', alignSelf: 'center' },
   h1: { fontSize: 26, fontWeight: '900' },
   h2: { fontSize: 20, fontWeight: '900' },
+  bothPill: {
+    alignSelf: 'flex-start',
+    borderWidth: 2,
+    borderRadius: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 4,
+  },
+  bothText: { fontSize: 15, fontWeight: '800' },
   lead: { fontSize: 15, lineHeight: 21 },
   tracks: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   track: { flexGrow: 1, flexBasis: 320, borderWidth: 2, borderBottomWidth: 5, borderRadius: 20, padding: 16, gap: 14 },
