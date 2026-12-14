@@ -1,4 +1,7 @@
-/** Money in the partner statistics: sums kept apart per currency, never converted. */
+/**
+ * Money in the partner statistics: sums kept apart per currency, plus one approximate total in
+ * euros for reading at a glance (the site sells in euros now; older purchases were in dollars).
+ */
 
 export type Amount = { currency: string; value: number };
 
@@ -45,3 +48,24 @@ export function planOfProduct(product: string): PlanKind | null {
   if (product === 'premium_lifetime' || product === 'web_lifetime') return 'lifetime';
   return null;
 }
+
+/** A fixed, rough rate for the "≈ in euros" total; payouts are worked out from the per-currency sums. */
+export const USD_TO_EUR = 0.86;
+const TO_EUR: Record<string, number> = { EUR: 1, USD: USD_TO_EUR };
+
+/** Everything in euros: "€26.50", or "≈ €35.10" when another currency had to be converted. */
+export function eurTotal(items: Amount[]): string {
+  let sum = 0;
+  let approx = false;
+  for (const { currency, value } of sumByCurrency(items)) {
+    if (!value) continue;
+    const rate = TO_EUR[currency];
+    if (rate === undefined) continue;
+    if (currency !== 'EUR') approx = true;
+    sum += value * rate;
+  }
+  return `${approx ? '≈ ' : ''}€${sum.toFixed(2)}`;
+}
+
+/** Whether these amounts hold anything but euros, so the per-currency breakdown is worth showing. */
+export const mixedCurrency = (items: Amount[]) => sumByCurrency(items).some((a) => a.value !== 0 && a.currency !== 'EUR');

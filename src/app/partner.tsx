@@ -4,7 +4,7 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/ui';
-import { moneyAll, moneyTotal, planOfProduct } from '../engine/partnerMoney';
+import { eurTotal, mixedCurrency, moneyAll, moneyTotal, planOfProduct, USD_TO_EUR } from '../engine/partnerMoney';
 import {
   myPartnerPurchases,
   myPartnerSales,
@@ -125,17 +125,26 @@ export default function PartnerScreen() {
           <Text style={[s.metricLabel, { color: c.muted }]}>{t.partnerEarned}</Text>
           <View style={s.pair}>
             <View style={{ flexShrink: 1 }}>
-              <Text style={[s.earnValue, { color: c.ink }]}>{moneyTotal(amounts('earned_month'))}</Text>
+              <Text style={[s.earnValue, { color: c.ink }]}>{eurTotal(amounts('earned_month'))}</Text>
               <Text style={[s.metricSub, { color: c.muted }]}>{t.partnerMonth}</Text>
+              {mixedCurrency(amounts('earned_month')) && (
+                <Text style={[s.metricSub, { color: c.muted }]}>{moneyTotal(amounts('earned_month'))}</Text>
+              )}
             </View>
             <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>
-              <Text style={[s.earnValue, { color: c.good }]}>{moneyTotal(amounts('earned'))}</Text>
+              <Text style={[s.earnValue, { color: c.good }]}>{eurTotal(amounts('earned'))}</Text>
               <Text style={[s.metricSub, { color: c.muted }]}>{t.partnerAll}</Text>
+              {mixedCurrency(amounts('earned')) && (
+                <Text style={[s.metricSub, { color: c.muted }]}>{moneyTotal(amounts('earned'))}</Text>
+              )}
             </View>
           </View>
           <Text style={[s.metricSub, { color: c.muted }]}>
-            {t.partnerRevenue}: {moneyTotal(amounts('revenue_month'))} {t.partnerMonth} · {moneyTotal(amounts('revenue'))} {t.partnerAll}
+            {t.partnerRevenue}: {eurTotal(amounts('revenue_month'))} {t.partnerMonth} · {eurTotal(amounts('revenue'))} {t.partnerAll}
           </Text>
+          {mixedCurrency(amounts('revenue')) && (
+            <Text style={[s.metricSub, { color: c.muted }]}>{t.partnerRate(USD_TO_EUR.toFixed(2))}</Text>
+          )}
         </View>
         <View style={s.grid}>
           {metric(t.planMonthly, count('month', 'sold'), count('month', 'sold_month'), t.partnerMonth)}
