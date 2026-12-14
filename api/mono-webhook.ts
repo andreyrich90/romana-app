@@ -4,7 +4,7 @@
 // Every status change is recorded; `success` opens Premium, `reversed` closes it.
 import { createClient } from '@supabase/supabase-js';
 
-import { WEB_PLANS } from '../src/engine/webPlans';
+import { MONO_OFFERS } from '../src/engine/webPlans';
 import { creditPartner, markPaid, markRefunded } from './_premium';
 import { CCY, verifyMonoSign } from './_mono';
 
@@ -60,7 +60,7 @@ export async function POST(request: Request): Promise<Response> {
     .eq('id', inv.reference)
     .maybeSingle();
   if (!row || row.invoice_id !== inv.invoiceId) return json({ ok: true, matched: false });
-  const plan = WEB_PLANS.find((p) => p.id === row.plan);
+  const plan = MONO_OFFERS.find((p) => p.id === row.plan);
   if (!plan) return json({ ok: true, matched: false });
   await db
     .from('web_payment_events')

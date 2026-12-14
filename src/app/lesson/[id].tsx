@@ -12,6 +12,7 @@ import { findCard } from '../../content/cards';
 import { findCitizenship, isCitizenship } from '../../content/citizenship';
 import { findLesson } from '../../content/course';
 import { isLifeFree, isLifeSession, LIFE_PRACTICE, lifeSession } from '../../content/life';
+import { useLifeCourse } from '../../state/lifeCourse';
 import type { Lesson } from '../../content/types';
 import { check, isGraded, reveal, type Answer, type Verdict } from '../../engine/check';
 import { current, isFinished, isOut, reduce, result, startSession, type Session } from '../../engine/session';
@@ -83,15 +84,18 @@ function PracticeScreen() {
   return <Player key={attempt} lesson={lesson} onRestart={again} />;
 }
 
-/** «Румынский для жизни»: a lesson's practice or a unit's test; only the free lesson needs no Premium. */
+/** The premium course's practice and tests: its own purchase, not Premium (src/state/lifeCourse.ts). */
 function LifeLesson({ id }: { id: string }) {
   const lesson = useMemo(() => lifeSession(id), [id]);
-  const { ready, premium } = usePremium();
+  const course = useLifeCourse();
   const [attempt, setAttempt] = useState(0);
   if (!lesson) return <Missing />;
-  if (!ready) return null;
-  const free = id.startsWith(LIFE_PRACTICE) && isLifeFree(id.slice(LIFE_PRACTICE.length));
-  if (!premium && !free) return <ToPremium reason="lesson" />;
+  const lessonId = id.startsWith(LIFE_PRACTICE) ? id.slice(LIFE_PRACTICE.length) : null;
+  const free = lessonId !== null && isLifeFree(lessonId);
+  if (!free && !course.ready) return null;
+  if (!free && !course.access) {
+    return <Redirect href={lessonId ? { pathname: '/course/[id]', params: { id: lessonId } } : '/course'} />;
+  }
   return <Player key={attempt} lesson={lesson} onRestart={() => setAttempt((n) => n + 1)} />;
 }
 

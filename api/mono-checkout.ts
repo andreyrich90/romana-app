@@ -4,7 +4,7 @@
 // the webhook knows the buyer exactly. Needs MONO_TOKEN and SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from '@supabase/supabase-js';
 
-import { WEB_PLANS, type WebPlanId } from '../src/engine/webPlans';
+import { MONO_OFFERS, type WebPlanId } from '../src/engine/webPlans';
 import { CCY, MONO_API } from './_mono';
 
 const json = (body: unknown, status = 200) =>
@@ -14,6 +14,7 @@ const NAMES: Record<WebPlanId, string> = {
   month: 'Română Premium — 1 місяць',
   year: 'Română Premium — 12 місяців',
   lifetime: 'Română Premium — назавжди',
+  course: 'Română — преміум-курс румунської',
 };
 
 export async function POST(request: Request): Promise<Response> {
@@ -33,7 +34,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     planId = ((await request.json()) as { plan?: string }).plan;
   } catch {}
-  const plan = WEB_PLANS.find((p) => p.id === planId);
+  const plan = MONO_OFFERS.find((p) => p.id === planId);
   if (!plan) return json({ error: 'Unknown plan' }, 400);
 
   const { data: row, error: rowErr } = await db
@@ -54,7 +55,7 @@ export async function POST(request: Request): Promise<Response> {
       amount: Math.round(plan.eur * 100),
       ccy: CCY.EUR,
       merchantPaymInfo: { reference: row.id, destination: NAMES[plan.id], comment: NAMES[plan.id] },
-      redirectUrl: `${origin}/premium?paid=1`,
+      redirectUrl: plan.id === 'course' ? `${origin}/course?paid=1` : `${origin}/premium?paid=1`,
       webHookUrl: `${origin}/api/mono-webhook`,
       validity: 3600,
     }),

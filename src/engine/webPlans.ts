@@ -11,7 +11,7 @@
  * The webhook (api/bmc-webhook.ts) recognises a plan only by the extra id in the link,
  * never by the amount: the same Buy Me a Coffee account may sell other things.
  */
-export type WebPlanId = 'month' | 'year' | 'lifetime';
+export type WebPlanId = 'month' | 'year' | 'lifetime' | 'course';
 
 export type WebPlan = {
   id: WebPlanId;
@@ -31,6 +31,15 @@ export const WEB_PLANS: WebPlan[] = [
 ];
 
 export const WEB_SELLING = WEB_PLANS.some((p) => p.payUrl);
+
+/**
+ * The premium course (src/content/life), sold on its own on the site: one payment, the
+ * course for good. It does not open Premium, and Premium does not open it.
+ */
+export const COURSE_OFFER: WebPlan = { id: 'course', usd: 20, eur: 20, months: null, payUrl: null };
+
+/** Everything the monobank checkout sells. */
+export const MONO_OFFERS: WebPlan[] = [...WEB_PLANS, COURSE_OFFER];
 
 /** `https://buymeacoffee.com/<page>/e/123456` → 123456. */
 export function extraIdOf(url: string | null): number | null {

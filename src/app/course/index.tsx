@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CourseBuy } from '../../components/CourseBuy';
 import { LangSwitch } from '../../components/LangSwitch';
 import {
   LIFE,
@@ -15,14 +16,14 @@ import {
   unitPct,
 } from '../../content/life';
 import { usePalette } from '../../lib/theme';
-import { usePremium } from '../../state/premium';
+import { useLifeCourse } from '../../state/lifeCourse';
 import { useProgress } from '../../state/progress';
 
 const UI = {
   ru: {
     back: 'Назад',
     kicker: 'A1–B1 · по ситуациям',
-    title: 'Румынский для жизни',
+    title: 'Премиум-курс румынского',
     sub: 'Уроки о том, что нужно в Румынии каждый день: знакомство, учреждения, работа, врач, жильё. В каждом уроке — слова со звуком, фразы, как это устроено, чтение, диалог, грамматика и практика, в конце юнита — тест.',
     lessons: ['урок', 'урока', 'уроков'],
     tests: ['тест', 'теста', 'тестов'],
@@ -40,7 +41,7 @@ const UI = {
   ua: {
     back: 'Назад',
     kicker: 'A1–B1 · за ситуаціями',
-    title: 'Румунська для життя',
+    title: 'Преміум-курс румунської',
     sub: 'Уроки про те, що потрібно в Румунії щодня: знайомство, установи, робота, лікар, житло. У кожному уроці — слова зі звуком, фрази, як це влаштовано, читання, діалог, граматика й практика, наприкінці юніта — тест.',
     lessons: ['урок', 'уроки', 'уроків'],
     tests: ['тест', 'тести', 'тестів'],
@@ -72,7 +73,8 @@ export default function CourseScreen() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { progress, setLang } = useProgress();
-  const { premium } = usePremium();
+  const course = useLifeCourse();
+  const premium = course.access;
   const lang = progress.lang;
   const ui = UI[lang];
   const done = progress.completed;
@@ -120,6 +122,8 @@ export default function CourseScreen() {
         </View>
         {bar(total, c.blue)}
       </View>
+
+      {course.ready && !course.access && <CourseBuy lang={lang} title={false} />}
 
       <Text role="heading" aria-level={2} style={[s.h2, { color: c.ink }]}>
         {ui.contents}

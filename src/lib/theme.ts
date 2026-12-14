@@ -1,4 +1,4 @@
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 /**
  * The accent is Voroneț blue — the pigment of the painted monasteries of Bukovina,
@@ -50,6 +50,8 @@ const dark: Palette = {
   badBg: '#3B1520',
 };
 
+/** The website is always light (the owner's choice); the app follows the phone's setting. */
 export function usePalette(): Palette {
-  return useColorScheme() === 'dark' ? dark : light;
+  const scheme = useColorScheme();
+  return Platform.OS !== 'web' && scheme === 'dark' ? dark : light;
 }
