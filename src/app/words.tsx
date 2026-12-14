@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WalletButton } from '../components/PhraseSheet';
 import { SpeakButton, Title } from '../components/ui';
 import { COURSE } from '../content/course';
+import { LIFE, LIFE_PRACTICE } from '../content/life';
 import { POS_LABEL } from '../content/glossary';
 import { bare, normalize } from '../engine/check';
 import { gloss, phraseInfo } from '../engine/phrases';
@@ -31,17 +32,31 @@ export default function Words() {
   const [tab, setTab] = useState<Tab>(initialTab === 'wallet' ? 'wallet' : 'all');
   const q = fold(query);
 
-  const groups = useMemo(
-    () =>
-      COURSE.map((unit) => ({
-        unit,
-        words: unit.lessons
-          .filter((l) => l.lesson && l.id in progress.completed)
-          .flatMap((l) => l.lesson!.words)
-          .filter((w) => !q || fold(w.ro).includes(q) || fold(w.tr[lang]).includes(q)),
-      })).filter((g) => g.words.length),
-    [q, progress.completed, lang],
-  );
+  // Both courses: a game-course lesson counts once finished, a premium-course lesson once its
+  // practice is (lp-<id> in progress.completed).
+  const groups = useMemo(() => {
+    const match = (w: { ro: string; tr: { ru: string; ua: string } }) =>
+      !q || fold(w.ro).includes(q) || fold(w.tr[lang]).includes(q);
+    const game = COURSE.map((unit) => ({
+      id: unit.id,
+      title: unit.title[lang],
+      sub: unit.ro,
+      words: unit.lessons
+        .filter((l) => l.lesson && l.id in progress.completed)
+        .flatMap((l) => l.lesson!.words)
+        .filter(match),
+    }));
+    const life = LIFE.flatMap((m) => m.units).map((unit) => ({
+      id: unit.id,
+      title: unit.title[lang],
+      sub: lang === 'ru' ? 'премиум-курс' : 'преміум-курс',
+      words: unit.lessons
+        .filter((l) => `${LIFE_PRACTICE}${l.id}` in progress.completed)
+        .flatMap((l) => l.words.map(({ ro, tr }) => ({ ro, tr })))
+        .filter(match),
+    }));
+    return [...game, ...life].filter((g) => g.words.length);
+  }, [q, progress.completed, lang]);
 
   // The wallet keeps words it was given the moment they were saved; old entries stay even
   // if a lesson changes. Meaning: the glossary for a single word, the course for a phrase.
@@ -148,11 +163,10 @@ export default function Words() {
       ) : groups.length === 0 ? (
         <Text style={[s.sub, { color: c.muted }]}>{t.nothingFound}</Text>
       ) : (
-        groups.map(({ unit, words }) => (
-          <View key={unit.id} style={s.group}>
+        groups.map(({ id, title, sub, words }) => (
+          <View key={id} style={s.group}>
             <Text style={[s.h, { color: c.ink }]}>
-              {unit.title[lang]}{' '}
-              <Text style={{ color: c.muted, fontStyle: 'italic', fontWeight: '600' }}>· {unit.ro}</Text>
+              {title} <Text style={{ color: c.muted, fontStyle: 'italic', fontWeight: '600' }}>· {sub}</Text>
             </Text>
             {words.map((w) => (
               <View key={w.ro} style={[s.word, { backgroundColor: c.surface, borderColor: c.line }]}>
@@ -182,12 +196,28 @@ const s = StyleSheet.create({
   input: { borderWidth: 2, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   group: { gap: 8 },
   h: { fontSize: 17, fontWeight: '800', marginTop: 6 },
-  word: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 },
+  word: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 2,
+    borderRadius: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderRadius: 14, padding: 12 },
   ro: { fontWeight: '700', fontSize: 16 },
   tr: { fontSize: 14 },
   trWallet: { fontSize: 15, lineHeight: 21 },
   meta: { fontSize: 12 },
-  train: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderBottomWidth: 5, borderRadius: 18, padding: 14 },
+  train: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderRadius: 18,
+    padding: 14,
+  },
   trainIcon: { fontSize: 26 },
 });

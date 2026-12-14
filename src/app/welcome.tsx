@@ -14,8 +14,7 @@ import { useAuth } from '../state/auth';
 import { GOALS } from '../state/model';
 import { useProgress } from '../state/progress';
 
-type Step = 'hello' | 'track' | 'level' | 'test' | 'result' | 'goal';
-type Track = 'game' | 'life';
+type Step = 'hello' | 'level' | 'test' | 'result' | 'goal';
 
 /** Which placement stage each self-assessed level starts the test at; the beginner skips it. */
 const FIRST_STAGE = [0, 1, 3, 5, 7];
@@ -23,9 +22,8 @@ const FIRST_STAGE = [0, 1, 3, 5, 7];
 const noop = () => {};
 
 /**
- * First run: interface language, which course (the game course or the premium course, with
- * what each gives), then — for the game course — a self-assessed level, a short placement
- * test, and the daily goal. The premium course needs none of that and opens at /course. `?retake=1` (from the profile) runs only the level and test and can
+ * First run of the game course (/learn): interface language, a self-assessed level, a short
+ * placement test, and the daily goal. The choice between the two courses is the home page's. `?retake=1` (from the profile) runs only the level and test and can
  * only move the start point forward.
  */
 export default function Welcome() {
@@ -38,7 +36,6 @@ export default function Welcome() {
   const lang = progress.lang;
 
   const [step, setStep] = useState<Step>(again ? 'level' : 'hello');
-  const [track, setTrack] = useState<Track | null>(null);
   const [level, setLevel] = useState<number | null>(null);
   const [goal, setGoal] = useState(progress.dailyGoal);
   const [startAt, setStartAt] = useState<string | null>(null);
@@ -58,7 +55,7 @@ export default function Welcome() {
       router.back();
     } else {
       completeOnboarding(at, goal);
-      router.replace('/');
+      router.replace('/learn');
     }
   };
 
@@ -87,15 +84,6 @@ export default function Welcome() {
     setStep('test');
   };
 
-  // The premium course has no placement test: the game course stays at its start, ready for later.
-  const chooseTrack = () => {
-    if (track === 'game') setStep('level');
-    else if (track === 'life') {
-      completeOnboarding(null, goal);
-      router.replace('/course');
-    }
-  };
-
   const nextQuestion = (a: Answer | null) => {
     const ok = a !== null && check(questions[qi], a, lang).ok;
     const score = right + (ok ? 1 : 0);
@@ -121,19 +109,17 @@ export default function Welcome() {
 
   const unit = COURSE.find((u) => u.lessons.some((l) => l.id === startAt));
 
-  const steps: Step[] = again ? ['level', 'test', 'result'] : ['hello', 'track', 'level', 'test', 'result', 'goal'];
+  const steps: Step[] = again ? ['level', 'test', 'result'] : ['hello', 'level', 'test', 'result', 'goal'];
   const at = steps.indexOf(step);
   const back = () => {
     if (step === 'test') return setStep('level');
     if (again && step === 'level') return router.back();
-    setStep(step === 'goal' ? 'result' : step === 'result' ? 'level' : step === 'level' ? 'track' : 'hello');
+    setStep(step === 'goal' ? 'result' : step === 'result' ? 'level' : 'hello');
   };
 
   const action =
     step === 'hello'
-      ? { label: t.start, onPress: () => setStep('track'), disabled: false }
-      : step === 'track'
-        ? { label: t.trackGo, onPress: chooseTrack, disabled: track === null }
+      ? { label: t.start, onPress: () => setStep('level'), disabled: false }
       : step === 'level'
         ? { label: t.next, onPress: chooseLevel, disabled: level === null }
         : step === 'test'
@@ -191,54 +177,6 @@ export default function Welcome() {
               </Pressable>
             )}
             {skipLink}
-          </View>
-        )}
-
-        {step === 'track' && (
-          <View style={s.gap}>
-            <Title>{t.trackTitle}</Title>
-            {(['game', 'life'] as Track[]).map((k) => {
-              const tr = t.tracks[k];
-              const on = track === k;
-              return (
-                <Pressable
-                  key={k}
-                  onPress={() => setTrack(k)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  style={[s.track, { backgroundColor: on ? c.blueSoft : c.surface, borderColor: on ? c.blue : c.line }]}
-                >
-                  <View style={s.trackHead}>
-                    <View style={[s.iconWrap, { backgroundColor: on ? c.surface : c.sunk }]}>
-                      <Text style={s.icon}>{tr.icon}</Text>
-                    </View>
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={[s.trackTitle, { color: on ? c.blue : c.ink }]}>{tr.title}</Text>
-                      <View style={[s.chip, { backgroundColor: on ? c.blue : c.sunk }]}>
-                        <Text style={[s.chipText, { color: on ? '#fff' : c.muted }]}>{tr.tag}</Text>
-                      </View>
-                    </View>
-                    <View style={[s.radio, { borderColor: on ? c.blue : c.line }]}>
-                      {on && <View style={[s.radioDot, { backgroundColor: c.blue }]} />}
-                    </View>
-                  </View>
-                  <View style={{ gap: 6 }}>
-                    {tr.pros.map((pro) => (
-                      <View key={pro} style={s.pro}>
-                        <Text style={[s.proMark, { color: c.good }]}>✓</Text>
-                        <Text style={[s.optionText, { color: c.ink, flex: 1 }]}>{pro}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </Pressable>
-              );
-            })}
-            <Text style={[s.small, { color: c.muted }]}>{t.trackSub}</Text>
-            {auth.enabled && (
-              <Pressable onPress={() => router.push('/account')} hitSlop={8} style={s.linkWrap}>
-                <Text style={[s.link, { color: c.blue }]}>{t.haveAccount}</Text>
-              </Pressable>
-            )}
           </View>
         )}
 
@@ -403,13 +341,6 @@ const s = StyleSheet.create({
   chip: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3 },
   chipText: { fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
   bigIcon: { fontSize: 40 },
-  track: { borderWidth: 2, borderBottomWidth: 4, borderRadius: 20, padding: 16, gap: 12 },
-  trackHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  trackTitle: { fontSize: 19, fontWeight: '900' },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  radioDot: { width: 12, height: 12, borderRadius: 6 },
-  pro: { flexDirection: 'row', gap: 8 },
-  proMark: { fontSize: 15, fontWeight: '900', lineHeight: 21 },
   optionTag: { fontSize: 16, fontWeight: '800' },
   optionText: { fontSize: 15, lineHeight: 21 },
   linkWrap: { alignSelf: 'center', paddingVertical: 6 },

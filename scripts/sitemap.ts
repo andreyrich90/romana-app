@@ -11,6 +11,7 @@ import { lifeLessons } from '../src/content/life';
 const SITE = 'https://limba-romana.com';
 const pages: [path: string, priority: string][] = [
   ['/', '1.0'],
+  ['/learn', '0.9'],
   ['/cards', '0.8'],
   ['/blog', '0.9'],
   ...ARTICLES.map((a): [string, string] => [`/blog/${a.slug}`, '0.9']),
