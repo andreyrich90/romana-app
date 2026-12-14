@@ -11,7 +11,8 @@ import { clipText, type VoiceId } from '../src/lib/voice';
 
 export type Clip = { voice: VoiceId; text: string };
 
-export function spokenTexts(): Clip[] {
+/** `lifeOnly`: just the «Румынский для жизни» course — the only part voiced on purpose. */
+export function spokenTexts(lifeOnly = false): Clip[] {
   const out = new Map<string, Clip>();
   const add = (text: string | undefined, voice: VoiceId = 'f') => {
     const t = text && clipText(text);
@@ -69,6 +70,7 @@ export function spokenTexts(): Clip[] {
       }
     }
   }
+  if (lifeOnly) return [...out.values()];
   COURSE.forEach((u) => u.lessons.forEach((m) => m.lesson && lesson(m.lesson)));
   CITIZENSHIP.forEach(lesson);
   for (const c of CARDS) {

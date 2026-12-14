@@ -2,7 +2,10 @@
  * Records every spoken text with ElevenLabs into public/audio/<name>.mp3 and writes the
  * list of recorded clips to src/content/voices.json, which the app reads to know what exists.
  *
- *   ELEVENLABS_API_KEY=... npx tsx scripts/voice.ts [--limit N]
+ *   ELEVENLABS_API_KEY=... npx tsx scripts/voice.ts [--all] [--limit N]
+ *
+ * By default only the «Румынский для жизни» course is recorded; --all adds the main course,
+ * citizenship and the cards (about 48k more characters).
  *
  * Incremental: a clip already on disk is never recorded again, so a run cut short by the
  * monthly quota simply continues next time. Changing a text records it anew under a new name.
@@ -64,7 +67,7 @@ function writeManifest(): number {
 
 async function main() {
   fs.mkdirSync(DIR, { recursive: true });
-  const todo = spokenTexts()
+  const todo = spokenTexts(!process.argv.includes('--all'))
     .map((c) => ({ ...c, file: path.join(DIR, `${clipName(c.voice, c.text)}.mp3`) }))
     .filter((c) => !fs.existsSync(c.file))
     .slice(0, limit);
