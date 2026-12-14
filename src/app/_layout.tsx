@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PhraseProvider } from '../components/PhraseSheet';
 import { RefTracker } from '../components/RefTracker';
+import { RouteSeo } from '../components/RouteSeo';
 import { usePalette } from '../lib/theme';
 import { startWebAnalytics } from '../lib/webAnalytics';
 import { AuthProvider } from '../state/auth';
@@ -22,6 +23,7 @@ export default function RootLayout() {
             <PhraseProvider>
               <StatusBar style="auto" />
               <RefTracker />
+              <RouteSeo />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="lesson/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

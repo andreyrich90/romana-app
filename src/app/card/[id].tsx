@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TapText, WalletButton } from '../../components/PhraseSheet';
 import { Button, RichText, SpeakButton } from '../../components/ui';
-import { findCard } from '../../content/cards';
+import { CARDS, findCard } from '../../content/cards';
 import type { Word } from '../../content/types';
 import { cardSessionId } from '../../engine/cardPractice';
 import { isCardFree } from '../../engine/premium';
@@ -14,6 +14,11 @@ import { usePalette } from '../../lib/theme';
 import { day } from '../../state/model';
 import { usePremium } from '../../state/premium';
 import { useProgress } from '../../state/progress';
+
+/** The website builds one page per card, so each can be found in a search. */
+export function generateStaticParams(): { id: string }[] {
+  return CARDS.map((c) => ({ id: c.id }));
+}
 
 /** One card: the headline with its reading, meaning, examples, expressions, a note and practice. */
 export default function CardScreen() {

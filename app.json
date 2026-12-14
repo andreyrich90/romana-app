@@ -35,7 +35,7 @@
       "lang": "ru",
       "themeColor": "#2446A8",
       "backgroundColor": "#EEF2FB",
-      "output": "single"
+      "output": "static"
     },
     "plugins": [
       "expo-router",
