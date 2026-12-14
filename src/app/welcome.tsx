@@ -59,6 +59,15 @@ export default function Welcome() {
     }
   };
 
+  // No questions at all: straight to the course from the first lesson. Taking the test again
+  // from the profile, skipping changes nothing.
+  const skipAll = () => (again ? router.back() : finish(null));
+  const skipLink = (
+    <Pressable onPress={skipAll} hitSlop={8} style={s.linkWrap} accessibilityRole="button">
+      <Text style={[s.link, { color: c.muted }]}>{t.skipToLessons}</Text>
+    </Pressable>
+  );
+
   const chooseLevel = () => {
     if (level === null) return;
     if (level === 0) {
@@ -167,6 +176,7 @@ export default function Welcome() {
                 <Text style={[s.link, { color: c.blue }]}>{t.haveAccount}</Text>
               </Pressable>
             )}
+            {skipLink}
           </View>
         )}
 
@@ -201,6 +211,7 @@ export default function Welcome() {
                 );
               })}
             </View>
+            {skipLink}
           </View>
         )}
 
@@ -226,6 +237,7 @@ export default function Welcome() {
             <Pressable onPress={() => nextQuestion(null)} hitSlop={8} style={s.linkWrap}>
               <Text style={[s.link, { color: c.muted }]}>{t.dontKnow}</Text>
             </Pressable>
+            {skipLink}
           </View>
         )}
 
