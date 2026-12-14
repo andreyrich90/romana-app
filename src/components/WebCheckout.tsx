@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { usdLabel, WEB_PLANS, WEB_SELLING, type WebPlanId } from '../engine/webPlans';
+import { eurLabel, WEB_PLANS, type WebPlanId } from '../engine/webPlans';
 import { supabase } from '../lib/supabase';
 import { usePalette } from '../lib/theme';
 import { useAuth } from '../state/auth';
@@ -28,6 +28,7 @@ export function WebCheckout() {
   const [chosen, setChosen] = useState<WebPlanId>('year');
   const [waiting, setWaiting] = useState(paid === '1');
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const until = useRef(0);
 
   // After the payment page: ask every few seconds until the webhook has opened Premium.
@@ -56,29 +57,35 @@ export function WebCheckout() {
     );
   }
 
-  if (!WEB_SELLING) {
-    return <Text style={[s.note, { color: c.muted, textAlign: 'center' }]}>{t.webSoon}</Text>;
-  }
-
-  const plans = WEB_PLANS.filter((p) => p.payUrl);
+  const plans = WEB_PLANS;
   const selected = plans.find((p) => p.id === chosen) ?? plans[0];
   const name = (id: WebPlanId) => (id === 'year' ? t.planYearly : id === 'month' ? t.planMonthly : t.planLifetime);
   const note = (id: WebPlanId) => (id === 'year' ? t.webYear : id === 'month' ? t.webMonth : t.once);
 
+  // monobank: the server opens an invoice tied to this account and returns its payment page.
   const buy = async () => {
-    if (!supabase || !selected?.payUrl) return;
+    if (!supabase || !selected || busy) return;
     setError(false);
+    setBusy(true);
     // Open the tab first: a browser blocks a window opened after an await.
     const tab = window.open('', '_blank');
-    const { error: e } = await supabase.rpc('web_checkout', { p_plan: selected.id });
-    if (e) {
+    try {
+      const res = await fetch('/api/mono-checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ plan: selected.id }),
+      });
+      const body = (await res.json()) as { pageUrl?: string };
+      if (!res.ok || !body.pageUrl) throw new Error('checkout');
+      if (tab) tab.location.assign(body.pageUrl);
+      else window.location.assign(body.pageUrl);
+      setWaiting(true);
+    } catch {
       tab?.close();
       setError(true);
-      return;
+    } finally {
+      setBusy(false);
     }
-    if (tab) tab.location.assign(selected.payUrl);
-    else window.location.assign(selected.payUrl);
-    setWaiting(true);
   };
 
   return (
@@ -101,12 +108,12 @@ export function WebCheckout() {
               <Text style={[s.planNote, { color: c.muted }]}>{note(plan.id)}</Text>
             </View>
             {plan.id === 'year' && <Text style={[s.best, { backgroundColor: c.ochre, color: c.onBlue }]}>{t.best}</Text>}
-            <Text style={[s.price, { color: c.ink }]}>{usdLabel(plan.usd)}</Text>
+            <Text style={[s.price, { color: c.ink }]}>{eurLabel(plan.eur)}</Text>
           </Pressable>
         );
       })}
-      <Button tone="primary" disabled={!selected} onPress={buy}>
-        {`${t.buyPremium} · ${selected ? usdLabel(selected.usd) : ''}`}
+      <Button tone="primary" disabled={!selected || busy} onPress={buy}>
+        {busy ? '…' : `${t.buyPremium} · ${selected ? eurLabel(selected.eur) : ''}`}
       </Button>
       {waiting && (
         <View style={s.wait}>

@@ -4,9 +4,9 @@
  * before the end adds the time on top. Bought on the site, Premium opens for the account
  * everywhere, the Android app included.
  *
- * Whether a plan sells is one field: paste the Buy Me a Coffee extra's link into `payUrl`.
- * The price shown is `usd`, so it must match the product the link points at — the checkout
- * charges dollars, and the page must show exactly what will be charged.
+ * The site sells through monobank (api/mono-checkout.ts): an invoice in euros at `eur`, any
+ * card, Apple Pay or Google Pay. Buy Me a Coffee came first; its links and `usd` stay so that
+ * api/bmc-webhook.ts still recognises a late or refunded payment for one of its extras.
  *
  * The webhook (api/bmc-webhook.ts) recognises a plan only by the extra id in the link,
  * never by the amount: the same Buy Me a Coffee account may sell other things.
@@ -15,16 +15,19 @@ export type WebPlanId = 'month' | 'year' | 'lifetime';
 
 export type WebPlan = {
   id: WebPlanId;
+  /** Buy Me a Coffee's price, in dollars (still used to recognise its payments). */
   usd: number;
+  /** The price on the site, in euros: what the monobank checkout charges. */
+  eur: number;
   /** Months of access; null for lifetime. */
   months: number | null;
   payUrl: string | null;
 };
 
 export const WEB_PLANS: WebPlan[] = [
-  { id: 'year', usd: 19.99, months: 12, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595046' },
-  { id: 'month', usd: 2.99, months: 1, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595044' },
-  { id: 'lifetime', usd: 29.99, months: null, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595047' },
+  { id: 'year', usd: 19.99, eur: 19.99, months: 12, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595046' },
+  { id: 'month', usd: 2.99, eur: 4.99, months: 1, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595044' },
+  { id: 'lifetime', usd: 29.99, eur: 29.99, months: null, payUrl: 'https://buymeacoffee.com/seajobs.pro/e/595047' },
 ];
 
 export const WEB_SELLING = WEB_PLANS.some((p) => p.payUrl);
@@ -44,6 +47,7 @@ export function planForExtraIds(ids: number[]): WebPlan | undefined {
 }
 
 export const usdLabel = (usd: number) => `$${usd.toFixed(2)}`;
+export const eurLabel = (eur: number) => `€${eur.toFixed(2)}`;
 
 /** Adds months, clamping the day: 31 January + 1 month is the end of February. */
 export function addMonths(from: Date, months: number): Date {

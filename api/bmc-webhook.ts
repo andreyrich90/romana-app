@@ -9,7 +9,8 @@
 // left alone — never matched by amount or e-mail.
 import { createClient } from '@supabase/supabase-js';
 
-import { addMonths, planForExtraIds } from '../src/engine/webPlans';
+import { planForExtraIds } from '../src/engine/webPlans';
+import { creditPartner, markPaid, markRefunded } from './_premium';
 import { classify, extraIds, readEvent, refineKind, verifySignature } from './_bmc';
 
 /** A payment from another mailbox still finds its buyer if exactly one checkout opened this recently. */
@@ -86,60 +87,16 @@ export async function POST(request: Request): Promise<Response> {
   await db.from('web_payment_events').update({ premium_id: row.id, matched: true }).eq('id', ev.id);
 
   if (kind === 'refund') {
-    await db.from('web_premium').update({ status: 'refunded', paid_until: new Date().toISOString() }).eq('id', row.id);
+    await markRefunded(db, row);
     return json({ ok: true, kind, matched: true });
   }
 
-  // Paying again before the end adds the time on top of what is left.
-  let paidUntil: string | null = null;
-  if (plan.months !== null) {
-    const { data: active } = await db
-      .from('web_premium')
-      .select('paid_until')
-      .eq('user_id', row.user_id)
-      .eq('status', 'paid')
-      .not('paid_until', 'is', null)
-      .order('paid_until', { ascending: false })
-      .limit(1);
-    const left = active?.[0]?.paid_until ? new Date(active[0].paid_until) : null;
-    const start = left && left.getTime() > Date.now() ? left : new Date();
-    paidUntil = addMonths(start, plan.months).toISOString();
-  }
-  const { error: upErr } = await db
-    .from('web_premium')
-    .update({ status: 'paid', paid_at: new Date().toISOString(), paid_until: paidUntil, paid_ref: eventKey, amount, currency })
-    .eq('id', row.id);
-  if (upErr) {
-    console.error('[bmc] premium update', upErr.message);
+  const err = await markPaid(db, row, plan, eventKey, amount, currency);
+  if (err) {
+    console.error('[bmc] premium update', err);
     return json({ error: 'Could not update' }, 500);
   }
-
-  // Count the purchase for the partner whose link brought this account, if any.
-  const { data: ref } = await db
-    .from('ref_events')
-    .select('code')
-    .eq('user_id', row.user_id)
-    .order('created_at', { ascending: false })
-    .limit(1);
-  const code = ref?.[0]?.code;
-  if (code) {
-    await db
-      .from('ref_events')
-      .upsert(
-        {
-          code,
-          kind: 'purchase',
-          device: `web:${row.id}`,
-          user_id: row.user_id,
-          product: `web_${plan.id}`,
-          source: 'web',
-          // The extra's own price (the payload's amount fields differ between event kinds);
-          // the database works out the partner's share.
-          amount: plan.usd,
-          currency: 'USD',
-        },
-        { onConflict: 'code,kind,device', ignoreDuplicates: true },
-      );
-  }
+  // The extra's own price (the payload's amount fields differ between event kinds).
+  await creditPartner(db, row, plan, plan.usd, 'USD');
   return json({ ok: true, kind, matched: true, plan: plan.id });
 }
