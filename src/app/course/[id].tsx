@@ -1,25 +1,19 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CourseBuy } from "../../components/CourseBuy";
-import { LangSwitch } from "../../components/LangSwitch";
-import { Button, RichText, SpeakButton } from "../../components/ui";
-import type { Lang } from "../../content/types";
-import {
-  LIFE_PRACTICE,
-  findLifeLesson,
-  lessonPct,
-  lifeLessons,
-  unitOfLesson,
-  type LifeQuestion,
-} from "../../content/life";
-import { reading } from "../../engine/phrases";
-import { dialogVoices } from "../../lib/speech";
-import { usePalette } from "../../lib/theme";
-import { useLifeCourse } from "../../state/lifeCourse";
-import { useProgress } from "../../state/progress";
+import { CourseBuy } from '../../components/CourseBuy';
+import { LangSwitch } from '../../components/LangSwitch';
+import { TapText } from '../../components/PhraseSheet';
+import { Button, RichText, SpeakButton } from '../../components/ui';
+import type { Lang } from '../../content/types';
+import { LIFE_PRACTICE, findLifeLesson, lessonPct, lifeLessons, unitOfLesson, type LifeQuestion } from '../../content/life';
+import { reading } from '../../engine/phrases';
+import { dialogVoices } from '../../lib/speech';
+import { usePalette } from '../../lib/theme';
+import { useLifeCourse } from '../../state/lifeCourse';
+import { useProgress } from '../../state/progress';
 
 export function generateStaticParams(): { id: string }[] {
   return lifeLessons().map((l) => ({ id: l.id }));
@@ -27,67 +21,48 @@ export function generateStaticParams(): { id: string }[] {
 
 const UI = {
   ru: {
-    back: "К курсу",
-    stages: [
-      "Слова",
-      "Фразы",
-      "Теория",
-      "Чтение",
-      "Аудирование",
-      "Грамматика",
-      "Практика",
-    ],
-    inLife: "В жизни",
-    showTr: "Показать перевод",
-    hideTr: "Скрыть перевод",
-    showText: "Показать текст диалога",
-    hideText: "Скрыть текст",
-    listen: "Слушать диалог",
-    listenHint: "Сначала послушайте, не глядя в текст, и ответьте на вопросы.",
-    questions: "Вопросы",
-    next: "Дальше →",
-    practice: "Начать практику",
-    practiceSub:
-      "Упражнения по словам и фразам урока. Результат идёт в прогресс курса.",
-    premium: "Практика этого урока — в премиум-курсе",
-    result: "Ваш лучший результат",
-    right: "Верно!",
-    wrong: "Не совсем.",
-    missing: "Урок не найден",
+    back: 'К курсу',
+    stages: ['Слова', 'Фразы', 'Теория', 'Чтение', 'Аудирование', 'Грамматика', 'Практика'],
+    inLife: 'В жизни',
+    showTr: 'Показать перевод',
+    hideTr: 'Скрыть перевод',
+    showText: 'Показать текст диалога',
+    hideText: 'Скрыть текст',
+    listen: 'Слушать диалог',
+    listenHint: 'Сначала послушайте, не глядя в текст, и ответьте на вопросы.',
+    questions: 'Вопросы',
+    next: 'Дальше →',
+    practice: 'Начать практику',
+    practiceSub: 'Упражнения по словам и фразам урока. Результат идёт в прогресс курса.',
+    premium: 'Практика этого урока — в премиум-курсе',
+    result: 'Ваш лучший результат',
+    right: 'Верно!',
+    wrong: 'Не совсем.',
+    missing: 'Урок не найден',
   },
   ua: {
-    back: "До курсу",
-    stages: [
-      "Слова",
-      "Фрази",
-      "Теорія",
-      "Читання",
-      "Аудіювання",
-      "Граматика",
-      "Практика",
-    ],
-    inLife: "У житті",
-    showTr: "Показати переклад",
-    hideTr: "Сховати переклад",
-    showText: "Показати текст діалогу",
-    hideText: "Сховати текст",
-    listen: "Слухати діалог",
-    listenHint:
-      "Спершу послухайте, не дивлячись у текст, і дайте відповіді на запитання.",
-    questions: "Запитання",
-    next: "Далі →",
-    practice: "Почати практику",
-    practiceSub:
-      "Вправи на слова й фрази уроку. Результат іде в прогрес курсу.",
-    premium: "Практика цього уроку — у преміум-курсі",
-    result: "Ваш найкращий результат",
-    right: "Правильно!",
-    wrong: "Не зовсім.",
-    missing: "Урок не знайдено",
+    back: 'До курсу',
+    stages: ['Слова', 'Фрази', 'Теорія', 'Читання', 'Аудіювання', 'Граматика', 'Практика'],
+    inLife: 'У житті',
+    showTr: 'Показати переклад',
+    hideTr: 'Сховати переклад',
+    showText: 'Показати текст діалогу',
+    hideText: 'Сховати текст',
+    listen: 'Слухати діалог',
+    listenHint: 'Спершу послухайте, не дивлячись у текст, і дайте відповіді на запитання.',
+    questions: 'Запитання',
+    next: 'Далі →',
+    practice: 'Почати практику',
+    practiceSub: 'Вправи на слова й фрази уроку. Результат іде в прогрес курсу.',
+    premium: 'Практика цього уроку — у преміум-курсі',
+    result: 'Ваш найкращий результат',
+    right: 'Правильно!',
+    wrong: 'Не зовсім.',
+    missing: 'Урок не знайдено',
   },
 };
 
-const ICONS = ["🔤", "💬", "💡", "📖", "🎧", "🧩", "✍️"];
+const ICONS = ['🔤', '💬', '💡', '📖', '🎧', '🧩', '✍️'];
 
 /** One lesson of the life course, in stages: words → phrases → theory → reading → listening → grammar → practice. */
 export default function LifeLessonPage() {
@@ -102,14 +77,13 @@ export default function LifeLessonPage() {
   const unit = unitOfLesson(String(id));
   const scroll = useRef<ScrollView>(null);
   const [stage, setStage] = useState(0);
-  const goBack = () =>
-    router.canGoBack() ? router.back() : router.replace("/course");
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/course'));
 
   if (!lesson || !unit) {
     return (
       <View style={[s.center, { backgroundColor: c.bg }]}>
         <Text style={{ color: c.ink, fontSize: 18 }}>{ui.missing}</Text>
-        <Button onPress={() => router.replace("/course")}>{ui.back}</Button>
+        <Button onPress={() => router.replace('/course')}>{ui.back}</Button>
       </View>
     );
   }
@@ -139,10 +113,7 @@ export default function LifeLessonPage() {
     <ScrollView
       ref={scroll}
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={[
-        s.body,
-        { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 },
-      ]}
+      contentContainerStyle={[s.body, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }]}
     >
       <View style={s.top}>
         <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button">
@@ -190,20 +161,14 @@ export default function LifeLessonPage() {
 
           {stage === 0 &&
             lesson.words.map((w) => (
-              <View
-                key={w.ro}
-                style={[
-                  s.card,
-                  { backgroundColor: c.surface, borderColor: c.line },
-                ]}
-              >
+              <View key={w.ro} style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
                 <View style={s.wordRow}>
                   <SpeakButton text={w.ro} size={40} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[s.ro, { color: c.ink }]}>{w.ro}</Text>
-                    <Text style={[s.say, { color: c.muted }]}>
-                      [{reading(w.ro, lang)}]
-                    </Text>
+                    <TapText style={[s.ro, { color: c.ink }]} tr={w.tr}>
+                      {w.ro}
+                    </TapText>
+                    <Text style={[s.say, { color: c.muted }]}>[{reading(w.ro, lang)}]</Text>
                     <Text style={[s.tr, { color: c.blue }]}>{w.tr[lang]}</Text>
                   </View>
                 </View>
@@ -211,10 +176,10 @@ export default function LifeLessonPage() {
                   <View style={[s.example, { backgroundColor: c.sunk }]}>
                     <SpeakButton text={w.ex.ro} size={32} slow />
                     <View style={{ flex: 1 }}>
-                      <Text style={[s.exRo, { color: c.ink }]}>{w.ex.ro}</Text>
-                      <Text style={[s.exTr, { color: c.muted }]}>
-                        {w.ex.tr[lang]}
-                      </Text>
+                      <TapText style={[s.exRo, { color: c.ink }]} tr={w.ex.tr}>
+                        {w.ex.ro}
+                      </TapText>
+                      <Text style={[s.exTr, { color: c.muted }]}>{w.ex.tr[lang]}</Text>
                     </View>
                   </View>
                 )}
@@ -223,92 +188,55 @@ export default function LifeLessonPage() {
 
           {stage === 1 &&
             lesson.phrases.map((p) => (
-              <View
-                key={p.ro}
-                style={[
-                  s.card,
-                  { backgroundColor: c.surface, borderColor: c.line },
-                ]}
-              >
+              <View key={p.ro} style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
                 <View style={s.wordRow}>
                   <SpeakButton text={p.ro} size={40} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[s.ro, { color: c.ink }]}>{p.ro}</Text>
-                    <Text style={[s.say, { color: c.muted }]}>
-                      [{reading(p.ro, lang)}]
-                    </Text>
+                    <TapText style={[s.ro, { color: c.ink }]} tr={p.tr} note={p.note}>
+                      {p.ro}
+                    </TapText>
+                    <Text style={[s.say, { color: c.muted }]}>[{reading(p.ro, lang)}]</Text>
                     <Text style={[s.tr, { color: c.blue }]}>{p.tr[lang]}</Text>
                   </View>
                 </View>
-                {p.note && (
-                  <Text style={[s.note, { color: c.muted }]}>
-                    💡 {p.note[lang]}
-                  </Text>
-                )}
+                {p.note && <Text style={[s.note, { color: c.muted }]}>💡 {p.note[lang]}</Text>}
               </View>
             ))}
 
           {stage === 2 &&
             lesson.theory.map((t) => (
-              <View
-                key={t.title.ru}
-                style={[
-                  s.card,
-                  { backgroundColor: c.surface, borderColor: c.line },
-                ]}
-              >
+              <View key={t.title.ru} style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
                 <Text style={[s.h2, { color: c.ink }]}>{t.title[lang]}</Text>
-                {t.body[lang].split("\n\n").map((para, i) => (
+                {t.body[lang].split('\n\n').map((para, i) => (
                   <RichText key={i}>{para}</RichText>
                 ))}
                 {t.tip && (
-                  <View
-                    style={[
-                      s.tip,
-                      { backgroundColor: c.ochreSoft, borderColor: c.ochre },
-                    ]}
-                  >
-                    <Text style={[s.tipLabel, { color: c.ochreEdge }]}>
-                      🧭 {ui.inLife}
-                    </Text>
+                  <View style={[s.tip, { backgroundColor: c.ochreSoft, borderColor: c.ochre }]}>
+                    <Text style={[s.tipLabel, { color: c.ochreEdge }]}>🧭 {ui.inLife}</Text>
                     <RichText>{t.tip[lang]}</RichText>
                   </View>
                 )}
               </View>
             ))}
 
-          {stage === 3 && lesson.reading && (
-            <Reading lang={lang} ui={ui} r={lesson.reading} />
-          )}
+          {stage === 3 && lesson.reading && <Reading lang={lang} ui={ui} r={lesson.reading} />}
 
-          {stage === 4 && lesson.dialog && (
-            <Dialog lang={lang} ui={ui} d={lesson.dialog} />
-          )}
+          {stage === 4 && lesson.dialog && <Dialog lang={lang} ui={ui} d={lesson.dialog} />}
 
           {stage === 5 && lesson.grammar && (
-            <View
-              style={[
-                s.card,
-                { backgroundColor: c.surface, borderColor: c.line },
-              ]}
-            >
-              <Text style={[s.h2, { color: c.ink }]}>
-                {lesson.grammar.title[lang]}
-              </Text>
-              {lesson.grammar.body[lang].split("\n\n").map((para, i) => (
+            <View style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
+              <Text style={[s.h2, { color: c.ink }]}>{lesson.grammar.title[lang]}</Text>
+              {lesson.grammar.body[lang].split('\n\n').map((para, i) => (
                 <RichText key={i}>{para}</RichText>
               ))}
               {lesson.grammar.examples.map((e) => (
-                <View
-                  key={e.ro}
-                  style={[s.example, { backgroundColor: c.sunk }]}
-                >
+                <View key={e.ro} style={[s.example, { backgroundColor: c.sunk }]}>
                   <SpeakButton text={e.ro} size={32} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[s.exRo, { color: c.ink }]}>{e.ro}</Text>
-                    <Text style={[s.exTr, { color: c.muted }]}>
-                      {e.tr[lang]}
-                    </Text>
+                    <TapText style={[s.exRo, { color: c.ink }]} tr={e.tr}>
+                      {e.ro}
+                    </TapText>
+                    <Text style={[s.exTr, { color: c.muted }]}>{e.tr[lang]}</Text>
                   </View>
                 </View>
               ))}
@@ -322,15 +250,13 @@ export default function LifeLessonPage() {
                 {
                   backgroundColor: c.surface,
                   borderColor: c.line,
-                  alignItems: "center",
+                  alignItems: 'center',
                 },
               ]}
             >
               <Text style={{ fontSize: 44 }}>✍️</Text>
-              <Text style={[s.h2, { color: c.ink, textAlign: "center" }]}>
-                {canPractice ? ui.practice : ui.premium}
-              </Text>
-              <Text style={[s.sub, { color: c.muted, textAlign: "center" }]}>
+              <Text style={[s.h2, { color: c.ink, textAlign: 'center' }]}>{canPractice ? ui.practice : ui.premium}</Text>
+              <Text style={[s.sub, { color: c.muted, textAlign: 'center' }]}>
                 {lesson.practice.length} · {ui.practiceSub}
               </Text>
               {pct > 0 && (
@@ -340,17 +266,17 @@ export default function LifeLessonPage() {
               )}
               <Button
                 tone="primary"
-                style={{ alignSelf: "stretch" }}
+                style={{ alignSelf: 'stretch' }}
                 onPress={() =>
                   canPractice
                     ? router.push({
-                        pathname: "/lesson/[id]",
+                        pathname: '/lesson/[id]',
                         params: { id: LIFE_PRACTICE + lesson.id },
                       })
-                    : router.push("/course")
+                    : router.push('/course')
                 }
               >
-                {canPractice ? ui.practice : "🔒"}
+                {canPractice ? ui.practice : '🔒'}
               </Button>
             </View>
           )}
@@ -366,7 +292,7 @@ export default function LifeLessonPage() {
   );
 }
 
-type Ui = (typeof UI)["ru"];
+type Ui = (typeof UI)['ru'];
 
 function Reading({
   lang,
@@ -386,26 +312,22 @@ function Reading({
   const [tr, setTr] = useState(false);
   return (
     <>
-      <View
-        style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}
-      >
+      <View style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
         <View style={s.wordRow}>
           <Text style={[s.h2, { color: c.ink, flex: 1 }]}>{r.title[lang]}</Text>
           <SpeakButton text={r.text} size={40} />
           <SpeakButton text={r.text} size={40} slow />
         </View>
-        {r.text.split("\n\n").map((p, i) => (
-          <Text key={i} style={[s.readText, { color: c.ink }]}>
+        {r.text.split('\n\n').map((p, i) => (
+          <TapText key={i} style={[s.readText, { color: c.ink }]}>
             {p}
-          </Text>
+          </TapText>
         ))}
         <Pressable onPress={() => setTr(!tr)} accessibilityRole="button">
-          <Text style={[s.link, { color: c.blue }]}>
-            {tr ? ui.hideTr : ui.showTr}
-          </Text>
+          <Text style={[s.link, { color: c.blue }]}>{tr ? ui.hideTr : ui.showTr}</Text>
         </Pressable>
         {tr &&
-          r.tr[lang].split("\n\n").map((p, i) => (
+          r.tr[lang].split('\n\n').map((p, i) => (
             <Text key={i} style={[s.exTr, { color: c.muted }]}>
               {p}
             </Text>
@@ -435,9 +357,7 @@ function Dialog({
   const voiced = dialogVoices(d.lines);
   return (
     <>
-      <View
-        style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}
-      >
+      <View style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
         <Text style={[s.h2, { color: c.ink }]}>{d.title[lang]}</Text>
         <Text style={[s.exTr, { color: c.muted }]}>{ui.listenHint}</Text>
         <View style={s.wordRow}>
@@ -446,9 +366,7 @@ function Dialog({
           <Text style={[s.tr, { color: c.ink, flex: 1 }]}>{ui.listen}</Text>
         </View>
         <Pressable onPress={() => setShown(!shown)} accessibilityRole="button">
-          <Text style={[s.link, { color: c.blue }]}>
-            {shown ? ui.hideText : ui.showText}
-          </Text>
+          <Text style={[s.link, { color: c.blue }]}>{shown ? ui.hideText : ui.showText}</Text>
         </Pressable>
         {shown &&
           d.lines.map((l, i) => {
@@ -459,17 +377,17 @@ function Dialog({
                 style={[
                   s.bubble,
                   left
-                    ? { alignSelf: "flex-start", backgroundColor: c.sunk }
-                    : { alignSelf: "flex-end", backgroundColor: c.blueSoft },
+                    ? { alignSelf: 'flex-start', backgroundColor: c.sunk }
+                    : { alignSelf: 'flex-end', backgroundColor: c.blueSoft },
                 ]}
               >
                 <Text style={[s.who, { color: c.ochre }]}>{l.who}</Text>
                 <View style={s.wordRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[s.exRo, { color: c.ink }]}>{l.ro}</Text>
-                    <Text style={[s.exTr, { color: c.muted }]}>
-                      {l.tr[lang]}
-                    </Text>
+                    <TapText style={[s.exRo, { color: c.ink }]} tr={l.tr}>
+                      {l.ro}
+                    </TapText>
+                    <Text style={[s.exTr, { color: c.muted }]}>{l.tr[lang]}</Text>
                   </View>
                   <SpeakButton text={l.ro} who={voiced[i].who} size={30} />
                 </View>
@@ -482,15 +400,7 @@ function Dialog({
   );
 }
 
-function Questions({
-  lang,
-  ui,
-  qs,
-}: {
-  lang: Lang;
-  ui: Ui;
-  qs: LifeQuestion[];
-}) {
+function Questions({ lang, ui, qs }: { lang: Lang; ui: Ui; qs: LifeQuestion[] }) {
   const c = usePalette();
   const [picked, setPicked] = useState<Record<number, number>>({});
   if (!qs.length) return null;
@@ -508,30 +418,23 @@ function Questions({
             {q.options.map((o, oi) => {
               const right = oi === q.correct;
               const mine = p === oi;
-              const bg =
-                done && right ? c.goodBg : done && mine ? c.badBg : c.bg;
-              const border =
-                done && right ? c.good : done && mine ? c.bad : c.line;
+              const bg = done && right ? c.goodBg : done && mine ? c.badBg : c.bg;
+              const border = done && right ? c.good : done && mine ? c.bad : c.line;
               return (
                 <Pressable
                   key={oi}
                   disabled={done}
                   accessibilityRole="button"
                   onPress={() => setPicked({ ...picked, [qi]: oi })}
-                  style={[
-                    s.option,
-                    { backgroundColor: bg, borderColor: border },
-                  ]}
+                  style={[s.option, { backgroundColor: bg, borderColor: border }]}
                 >
                   <Text style={[s.optText, { color: c.ink }]}>{o[lang]}</Text>
                 </Pressable>
               );
             })}
             {done && (
-              <Text
-                style={[s.exTr, { color: p === q.correct ? c.good : c.bad }]}
-              >
-                {p === q.correct ? ui.right : ui.wrong} {q.why?.[lang] ?? ""}
+              <Text style={[s.exTr, { color: p === q.correct ? c.good : c.bad }]}>
+                {p === q.correct ? ui.right : ui.wrong} {q.why?.[lang] ?? ''}
               </Text>
             )}
           </View>
@@ -546,29 +449,29 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 14,
     maxWidth: 760,
-    width: "100%",
-    alignSelf: "center",
+    width: '100%',
+    alignSelf: 'center',
   },
   center: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 16,
     padding: 24,
   },
   top: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  back: { fontSize: 15, fontWeight: "700" },
+  back: { fontSize: 15, fontWeight: '700' },
   kicker: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: '800',
     letterSpacing: 0.5,
-    textTransform: "uppercase",
+    textTransform: 'uppercase',
   },
-  title: { fontSize: 27, fontWeight: "900" },
+  title: { fontSize: 27, fontWeight: '900' },
   sub: { fontSize: 15, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -578,7 +481,7 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-  chipText: { fontSize: 14, fontWeight: "800" },
+  chipText: { fontSize: 14, fontWeight: '800' },
   card: {
     borderWidth: 2,
     borderBottomWidth: 4,
@@ -586,28 +489,28 @@ const s = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
-  wordRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  ro: { fontSize: 19, fontWeight: "800" },
-  say: { fontSize: 14, fontStyle: "italic" },
-  tr: { fontSize: 16, fontWeight: "700" },
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ro: { fontSize: 19, fontWeight: '800' },
+  say: { fontSize: 14, fontStyle: 'italic' },
+  tr: { fontSize: 16, fontWeight: '700' },
   example: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
     borderRadius: 12,
     padding: 10,
   },
-  exRo: { fontSize: 15, fontWeight: "600" },
+  exRo: { fontSize: 15, fontWeight: '600' },
   exTr: { fontSize: 14, lineHeight: 20 },
   note: { fontSize: 14, lineHeight: 20 },
-  h2: { fontSize: 19, fontWeight: "900" },
+  h2: { fontSize: 19, fontWeight: '900' },
   tip: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 6 },
-  tipLabel: { fontSize: 13, fontWeight: "900", textTransform: "uppercase" },
+  tipLabel: { fontSize: 13, fontWeight: '900', textTransform: 'uppercase' },
   readText: { fontSize: 17, lineHeight: 26 },
-  link: { fontSize: 15, fontWeight: "800" },
-  bubble: { maxWidth: "88%", borderRadius: 14, padding: 10, gap: 4 },
-  who: { fontSize: 12, fontWeight: "900" },
-  q: { fontSize: 16, fontWeight: "700" },
+  link: { fontSize: 15, fontWeight: '800' },
+  bubble: { maxWidth: '88%', borderRadius: 14, padding: 10, gap: 4 },
+  who: { fontSize: 12, fontWeight: '900' },
+  q: { fontSize: 16, fontWeight: '700' },
   option: {
     borderWidth: 2,
     borderRadius: 12,

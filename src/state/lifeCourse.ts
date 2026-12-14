@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { supabase } from '../lib/supabase';
 import { useAuth } from './auth';
+import { usePremium } from './premium';
 
 /**
- * Whether the signed-in account has the premium course (`has_life_course()`, supabase/life_course.sql):
- * bought on the site, or given by e-mail. Signed out there is no access. Answers are remembered
+ * Whether the learner has the premium course: Premium of any kind (Google Play, the site, a gift —
+ * those who bought Premium keep the course with it), or the course itself (`has_life_course()`,
+ * supabase/life_course.sql): bought on the site for €20, or given by e-mail. Answers are remembered
  * per account for the session, so moving between lessons does not ask again.
  */
 const known = new Map<string, boolean>();
@@ -22,6 +24,7 @@ async function ask(userId: string): Promise<boolean | null> {
 
 export function useLifeCourse() {
   const { session, ready: authReady } = useAuth();
+  const pay = usePremium();
   const userId = session?.user.id ?? null;
   const [, bump] = useState(0);
 
@@ -37,8 +40,8 @@ export function useLifeCourse() {
 
   const refresh = useCallback(async () => (userId ? (await ask(userId)) === true : false), [userId]);
 
-  const access = userId ? known.get(userId) === true : false;
-  // Signed in but not answered yet: not ready. Signed out: ready, and locked.
-  const ready = authReady && (!userId || known.has(userId));
+  const access = pay.premium || (userId ? known.get(userId) === true : false);
+  // Not ready until Premium's cached answer and, when signed in, the course's answer are in.
+  const ready = access || (pay.ready && authReady && (!userId || known.has(userId)));
   return { ready, signedIn: !!userId, access, refresh };
 }

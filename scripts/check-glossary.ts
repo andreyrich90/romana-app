@@ -6,6 +6,7 @@ import { CARDS } from '../src/content/cards';
 import { CITIZENSHIP } from '../src/content/citizenship';
 import { COURSE } from '../src/content/course';
 import { GLOSSARY } from '../src/content/glossary';
+import { LIFE } from '../src/content/life';
 import type { Exercise } from '../src/content/types';
 import { wordsIn } from '../src/engine/phrases';
 
@@ -55,6 +56,28 @@ for (const card of CARDS)
       const k = w.toLowerCase();
       if (!Object.prototype.hasOwnProperty.call(GLOSSARY, k) && !missing.has(k)) missing.set(k, `card ${card.id}: ${phrase}`);
     }
+
+// The premium course: every Romanian text on its lesson pages, and its practice and tests.
+for (const m of LIFE)
+  for (const u of m.units) {
+    const phrases: [string, string][] = u.test.flatMap((ex) => tappable(ex).map((p): [string, string] => [u.id, p]));
+    for (const l of u.lessons)
+      phrases.push(
+        ...[
+          ...l.words.flatMap((w) => [w.ro, ...(w.ex ? [w.ex.ro] : [])]),
+          ...l.phrases.map((p) => p.ro),
+          ...(l.grammar?.examples.map((e) => e.ro) ?? []),
+          ...(l.reading ? l.reading.text.split('\n\n') : []),
+          ...(l.dialog?.lines.map((d) => d.ro) ?? []),
+          ...l.practice.flatMap(tappable),
+        ].map((p): [string, string] => [l.id, p]),
+      );
+    for (const [where, phrase] of phrases)
+      for (const w of wordsIn(phrase)) {
+        const k = w.toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(GLOSSARY, k) && !/^\d+$/.test(k) && !missing.has(k)) missing.set(k, `${where}: ${phrase}`);
+      }
+  }
 
 if (missing.size) {
   console.log(`${missing.size} word forms without a glossary entry:`);
