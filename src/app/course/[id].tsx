@@ -15,6 +15,7 @@ import {
   type LifeQuestion,
 } from '../../content/life';
 import { reading } from '../../engine/phrases';
+import { dialogVoices } from '../../lib/speech';
 import { usePalette } from '../../lib/theme';
 import { usePremium } from '../../state/premium';
 import { useProgress } from '../../state/progress';
@@ -300,15 +301,15 @@ function Dialog({ lang, ui, d }: { lang: Lang; ui: Ui; d: { title: { ru: string;
   const c = usePalette();
   const [shown, setShown] = useState(false);
   const speakers = [...new Set(d.lines.map((l) => l.who))];
-  const all = d.lines.map((l) => l.ro).join(' ');
+  const voiced = dialogVoices(d.lines);
   return (
     <>
       <View style={[s.card, { backgroundColor: c.surface, borderColor: c.line }]}>
         <Text style={[s.h2, { color: c.ink }]}>{d.title[lang]}</Text>
         <Text style={[s.exTr, { color: c.muted }]}>{ui.listenHint}</Text>
         <View style={s.wordRow}>
-          <SpeakButton text={all} size={48} />
-          <SpeakButton text={all} size={48} slow />
+          <SpeakButton lines={voiced} size={48} />
+          <SpeakButton lines={voiced} size={48} slow />
           <Text style={[s.tr, { color: c.ink, flex: 1 }]}>{ui.listen}</Text>
         </View>
         <Pressable onPress={() => setShown(!shown)} accessibilityRole="button">
@@ -333,7 +334,7 @@ function Dialog({ lang, ui, d }: { lang: Lang; ui: Ui; d: { title: { ru: string;
                     <Text style={[s.exRo, { color: c.ink }]}>{l.ro}</Text>
                     <Text style={[s.exTr, { color: c.muted }]}>{l.tr[lang]}</Text>
                   </View>
-                  <SpeakButton text={l.ro} size={30} />
+                  <SpeakButton text={l.ro} who={voiced[i].who} size={30} />
                 </View>
               </View>
             );

@@ -88,7 +88,7 @@ function Dialog({ ex, lang, t }: Props & { ex: Extract<Exercise, { kind: 'dialog
             >
               <Text style={[s.who, { color: c.muted }]}>{l.who}</Text>
               <View style={s.bubbleRow}>
-                <SpeakButton text={l.ro} size={36} />
+                <SpeakButton text={l.ro} who={second ? 'm' : 'f'} size={36} />
                 <TapText style={[s.bubbleRo, { color: c.ink }]} tr={l.tr}>
                   {l.ro}
                 </TapText>

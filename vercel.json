@@ -6,10 +6,40 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/card/:id", "destination": "/card/[id]" },
-    { "source": "/blog/:slug", "destination": "/blog/[slug]" },
-    { "source": "/course/:id", "destination": "/course/[id]" },
-    { "source": "/lesson/:id", "destination": "/lesson/[id]" },
-    { "source": "/r/:code", "destination": "/r/[code]" }
+    {
+      "source": "/card/:id",
+      "destination": "/card/[id]"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/[slug]"
+    },
+    {
+      "source": "/course/:id",
+      "destination": "/course/[id]"
+    },
+    {
+      "source": "/lesson/:id",
+      "destination": "/lesson/[id]"
+    },
+    {
+      "source": "/r/:code",
+      "destination": "/r/[code]"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/audio/:file",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    }
   ]
 }

@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { speak } from '../lib/speech';
+import { speak, speakLines } from '../lib/speech';
+import type { VoiceId } from '../lib/voice';
 import { usePalette, type Palette } from '../lib/theme';
 
 type Tone = 'plain' | 'primary' | 'good' | 'bad' | 'selected' | 'right' | 'wrong';
@@ -75,13 +76,26 @@ export function Button({
   );
 }
 
-export function SpeakButton({ text, size = 44, slow }: { text: string; size?: number; slow?: boolean }) {
+export function SpeakButton({
+  text,
+  lines,
+  who,
+  size = 44,
+  slow,
+}: {
+  text?: string;
+  /** A whole dialogue, played line by line in its speakers' voices. */
+  lines?: { text: string; who: VoiceId }[];
+  who?: VoiceId;
+  size?: number;
+  slow?: boolean;
+}) {
   const c = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Послушать: ${text}`}
-      onPress={() => speak(text, slow)}
+      accessibilityLabel={`Послушать: ${text ?? lines?.map((l) => l.text).join(' ') ?? ''}`}
+      onPress={() => (lines ? speakLines(lines, slow) : text ? speak(text, slow, who) : undefined)}
       style={({ pressed }) => [
         s.speak,
         {
