@@ -4,9 +4,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleBody } from '../../components/ArticleBody';
+import { LangSwitch } from '../../components/LangSwitch';
 import { Button } from '../../components/ui';
 import { ARTICLES, findArticle, twinOf } from '../../content/articles';
 import { usePalette } from '../../lib/theme';
+import { useProgress } from '../../state/progress';
 
 const SITE = 'https://limba-romana.com';
 
@@ -25,6 +27,7 @@ export default function ArticleScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { setLang } = useProgress();
   const a = findArticle(slug);
   if (!a) return null;
   const twin = twinOf(a);
@@ -42,9 +45,21 @@ export default function ArticleScreen() {
         <meta property="og:type" content="article" />
         <meta property="og:locale" content={a.lang === 'ua' ? 'uk_UA' : 'ru_RU'} />
       </Head>
-      <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
-        <Text style={[s.back, { color: c.muted }]}>← {ui.back}</Text>
-      </Pressable>
+      <View style={s.top}>
+        <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button">
+          <Text style={[s.back, { color: c.muted }]}>← {ui.back}</Text>
+        </Pressable>
+        {twin ? (
+          <LangSwitch
+            value={a.lang}
+            onChange={(l) => {
+              if (l === a.lang) return;
+              setLang(l);
+              router.replace(`/blog/${twin.slug}`);
+            }}
+          />
+        ) : null}
+      </View>
       <Text role="heading" aria-level={1} style={[s.title, { color: c.ink }]}>
         {a.title}
       </Text>
@@ -66,6 +81,7 @@ export default function ArticleScreen() {
 
 const s = StyleSheet.create({
   body: { paddingHorizontal: 16, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   back: { fontSize: 15, fontWeight: '700' },
   title: { fontSize: 30, fontWeight: '900', lineHeight: 36 },
   twin: { fontSize: 15, fontWeight: '700' },
