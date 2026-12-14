@@ -4,12 +4,15 @@
  */
 import fs from 'node:fs';
 
+import { ARTICLES } from '../src/content/articles';
 import { CARDS } from '../src/content/cards';
 
 const SITE = 'https://limba-romana.com';
 const pages: [path: string, priority: string][] = [
   ['/', '1.0'],
   ['/cards', '0.8'],
+  ['/blog', '0.9'],
+  ...ARTICLES.map((a): [string, string] => [`/blog/${a.slug}`, '0.9']),
   ['/citizenship', '0.8'],
   ['/premium', '0.6'],
   ['/words', '0.5'],

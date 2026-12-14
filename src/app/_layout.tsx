@@ -36,6 +36,8 @@ export default function RootLayout() {
                 <Stack.Screen name="partner" />
                 <Stack.Screen name="r/[code]" options={{ animation: 'none' }} />
                 <Stack.Screen name="card/[id]" />
+                <Stack.Screen name="blog/index" />
+                <Stack.Screen name="blog/[slug]" />
                 <Stack.Screen name="account" />
                 <Stack.Screen name="privacy" />
                 <Stack.Screen name="delete-account" />
