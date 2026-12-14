@@ -21,7 +21,7 @@ import { useProgress } from '../../state/progress';
 
 const UI = {
   ru: {
-    back: 'Назад',
+    back: 'Игровой курс',
     kicker: 'A1–B1 · по ситуациям',
     title: 'Премиум-курс румынского',
     sub: 'Уроки о том, что нужно в Румынии каждый день: знакомство, учреждения, работа, врач, жильё. В каждом уроке — слова со звуком, фразы, как это устроено, чтение, диалог, грамматика и практика, в конце юнита — тест.',
@@ -39,7 +39,7 @@ const UI = {
     free: 'бесплатно',
   },
   ua: {
-    back: 'Назад',
+    back: 'Ігровий курс',
     kicker: 'A1–B1 · за ситуаціями',
     title: 'Преміум-курс румунської',
     sub: 'Уроки про те, що потрібно в Румунії щодня: знайомство, установи, робота, лікар, житло. У кожному уроці — слова зі звуком, фрази, як це влаштовано, читання, діалог, граматика й практика, наприкінці юніта — тест.',
@@ -81,7 +81,8 @@ export default function CourseScreen() {
   const counts = lifeCounts();
   const [openModule, setOpenModule] = useState<string | null>(LIFE[0].id);
   const [openUnit, setOpenUnit] = useState<string | null>(LIFE[0].units[0]?.id ?? null);
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // The game course's home, wherever the reader came from.
+  const goBack = () => router.navigate('/');
   const ready = LIFE.filter((m) => m.units.length);
   const total = ready.length ? ready.reduce((a, m) => a + modulePct(done, m), 0) / ready.length : 0;
 
