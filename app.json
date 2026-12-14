@@ -64,7 +64,10 @@
         }
       ],
       "expo-iap",
-      "expo-audio",
+      [
+        "expo-audio",
+        { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }
+      ],
       "expo-asset"
     ],
     "scheme": "romana",
