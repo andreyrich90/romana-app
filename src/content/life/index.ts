@@ -1,5 +1,6 @@
 import type { Exercise, Lesson, Word } from '../types';
 import { m1u1 } from './m1u1';
+import { m1u2 } from './m1u2';
 import type { LifeLesson, LifeModule, LifeUnit } from './types';
 
 export * from './types';
@@ -12,7 +13,7 @@ export const LIFE: LifeModule[] = [
     id: 'm1',
     title: b('Новая жизнь в Румынии', 'Нове життя в Румунії'),
     summary: b('Знакомство, вежливость, учреждения, документы и жильё.', 'Знайомство, ввічливість, установи, документи й житло.'),
-    units: [m1u1],
+    units: [m1u1, m1u2],
   },
   { id: 'm2', title: b('Работа', 'Робота'), summary: b('Собеседование, договор, график, разговоры с коллегами.', 'Співбесіда, договір, графік, розмови з колегами.'), units: [] },
   { id: 'm3', title: b('Здоровье и семья', 'Здоров\'я й родина'), summary: b('Врач, аптека, детский сад и школа.', 'Лікар, аптека, дитсадок і школа.'), units: [] },
