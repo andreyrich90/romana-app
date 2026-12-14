@@ -11,7 +11,7 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 export const SITE_URL =
   Platform.OS === 'web' && typeof window !== 'undefined'
     ? window.location.origin
-    : (process.env.EXPO_PUBLIC_SITE_URL ?? 'https://romana-app-seven.vercel.app');
+    : (process.env.EXPO_PUBLIC_SITE_URL ?? 'https://limba-romana.com');
 
 /**
  * `null` when the build has no Supabase keys: the app then works exactly as before,

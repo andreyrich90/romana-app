@@ -42,7 +42,7 @@ npx expo start
 
 1. Создайте проект на https://supabase.com (бесплатный тариф).
 2. **SQL Editor → New query**: вставьте `supabase/schema.sql` и нажмите **Run**. Появится таблица `progress` с защитой строк (каждый видит только свои данные) и функция удаления аккаунта.
-3. **Authentication → URL Configuration**: в **Site URL** укажите адрес сайта (`https://romana-app-seven.vercel.app`) — туда ведут ссылки из писем.
+3. **Authentication → URL Configuration**: в **Site URL** укажите адрес сайта (`https://limba-romana.com`) — туда ведут ссылки из писем.
 4. **Project Settings → API**: скопируйте **Project URL** и **anon public** ключ в `.env.local` (образец — `.env.example`) и в переменные окружения проекта на Vercel.
 
 Без этих ключей приложение работает в гостевом режиме и не показывает кнопку входа.

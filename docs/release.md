@@ -25,7 +25,7 @@ eas init            # создаст проект в Expo и впишет его
 ```bash
 eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value https://gepxgtpcbjigjfowlkva.supabase.co --visibility plaintext
 eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <anon-ключ> --visibility plaintext
-eas env:create --environment production --name EXPO_PUBLIC_SITE_URL --value https://romana-app-seven.vercel.app --visibility plaintext
+eas env:create --environment production --name EXPO_PUBLIC_SITE_URL --value https://limba-romana.com --visibility plaintext
 ```
 
 Для `preview` — те же три команды с `--environment preview`.

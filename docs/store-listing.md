@@ -10,9 +10,9 @@
 | Категория | Образование (Education) |
 | Возрастной рейтинг | 4+ (App Store), «Для всех» / Everyone (Google Play) |
 | Цена | Бесплатно |
-| Политика конфиденциальности | https://romana-app-seven.vercel.app/privacy |
-| Удаление аккаунта (Google Play требует ссылку) | https://romana-app-seven.vercel.app/delete-account |
-| Сайт / поддержка | https://romana-app-seven.vercel.app |
+| Политика конфиденциальности | https://limba-romana.com/privacy |
+| Удаление аккаунта (Google Play требует ссылку) | https://limba-romana.com/delete-account |
+| Сайт / поддержка | https://limba-romana.com |
 
 ## Русский (основной язык карточки)
 
