@@ -5,6 +5,7 @@ import { m2u1 } from './m2u1';
 import { m2u2 } from './m2u2';
 import { m3u1 } from './m3u1';
 import { m3u2 } from './m3u2';
+import { m4u1 } from './m4u1';
 import type { LifeLesson, LifeModule, LifeUnit } from './types';
 
 export * from './types';
@@ -35,7 +36,7 @@ export const LIFE: LifeModule[] = [
     id: 'm4',
     title: b('Дом и город', 'Дім і місто'),
     summary: b('Аренда, коммунальные, банк, транспорт, магазины.', 'Оренда, комунальні, банк, транспорт, магазини.'),
-    units: [],
+    units: [m4u1],
   },
 ];
 
