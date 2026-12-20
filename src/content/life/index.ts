@@ -1,6 +1,7 @@
 import type { Exercise, Lesson, Word } from '../types';
 import { m1u1 } from './m1u1';
 import { m1u2 } from './m1u2';
+import { m2u1 } from './m2u1';
 import type { LifeLesson, LifeModule, LifeUnit } from './types';
 
 export * from './types';
@@ -15,9 +16,24 @@ export const LIFE: LifeModule[] = [
     summary: b('Знакомство, вежливость, учреждения, документы и жильё.', 'Знайомство, ввічливість, установи, документи й житло.'),
     units: [m1u1, m1u2],
   },
-  { id: 'm2', title: b('Работа', 'Робота'), summary: b('Собеседование, договор, график, разговоры с коллегами.', 'Співбесіда, договір, графік, розмови з колегами.'), units: [] },
-  { id: 'm3', title: b('Здоровье и семья', 'Здоров\'я й родина'), summary: b('Врач, аптека, детский сад и школа.', 'Лікар, аптека, дитсадок і школа.'), units: [] },
-  { id: 'm4', title: b('Дом и город', 'Дім і місто'), summary: b('Аренда, коммунальные, банк, транспорт, магазины.', 'Оренда, комунальні, банк, транспорт, магазини.'), units: [] },
+  {
+    id: 'm2',
+    title: b('Работа', 'Робота'),
+    summary: b('Собеседование, договор, график, разговоры с коллегами.', 'Співбесіда, договір, графік, розмови з колегами.'),
+    units: [m2u1],
+  },
+  {
+    id: 'm3',
+    title: b('Здоровье и семья', "Здоров'я й родина"),
+    summary: b('Врач, аптека, детский сад и школа.', 'Лікар, аптека, дитсадок і школа.'),
+    units: [],
+  },
+  {
+    id: 'm4',
+    title: b('Дом и город', 'Дім і місто'),
+    summary: b('Аренда, коммунальные, банк, транспорт, магазины.', 'Оренда, комунальні, банк, транспорт, магазини.'),
+    units: [],
+  },
 ];
 
 export const LIFE_PRACTICE = 'lp-';
@@ -41,7 +57,14 @@ export function lifeSession(id: string): Lesson | null {
   });
   if (id.startsWith(LIFE_PRACTICE)) {
     const l = findLifeLesson(id.slice(LIFE_PRACTICE.length));
-    return l ? make(id, l.title, l.words.map(({ ro, tr }) => ({ ro, tr })), l.practice) : null;
+    return l
+      ? make(
+          id,
+          l.title,
+          l.words.map(({ ro, tr }) => ({ ro, tr })),
+          l.practice,
+        )
+      : null;
   }
   const u = lifeUnits().find((x) => x.id === id.slice(LIFE_TEST.length));
   return u ? make(id, u.title, [], u.test) : null;
