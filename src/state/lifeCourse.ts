@@ -45,3 +45,33 @@ export function useLifeCourse() {
   const ready = access || (pay.ready && authReady && (!userId || known.has(userId)));
   return { ready, signedIn: !!userId, access, refresh };
 }
+
+/**
+ * Whether every lesson of both courses is open regardless of progress: only the accounts in the
+ * `open_all` table (the owner), via `has_open_all()` in supabase/open_all.sql. Partners are not in it.
+ * False until the answer arrives, and false when the function is missing.
+ */
+const grants = new Map<string, boolean>();
+const grantListeners = new Set<() => void>();
+
+export function useOpenAll(): boolean {
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
+  const [, bump] = useState(0);
+
+  useEffect(() => {
+    const l = () => bump((n) => n + 1);
+    grantListeners.add(l);
+    return () => void grantListeners.delete(l);
+  }, []);
+
+  useEffect(() => {
+    if (!userId || grants.has(userId) || !supabase) return;
+    void supabase.rpc('has_open_all').then(({ data, error }) => {
+      grants.set(userId, !error && data === true);
+      grantListeners.forEach((l) => l());
+    });
+  }, [userId]);
+
+  return userId ? grants.get(userId) === true : false;
+}

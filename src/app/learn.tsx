@@ -15,6 +15,7 @@ import { isPremiumLesson } from '../engine/premium';
 import { usePalette } from '../lib/theme';
 import { day, walletWords } from '../state/model';
 import { useAuth } from '../state/auth';
+import { useOpenAll } from '../state/lifeCourse';
 import { usePremium } from '../state/premium';
 import { useProgress } from '../state/progress';
 
@@ -28,6 +29,7 @@ export default function Learn() {
   const { ready, progress, t, setLang } = useProgress();
   const auth = useAuth();
   const pay = usePremium();
+  const openAll = useOpenAll();
   const initial = auth.session?.user.email?.[0]?.toUpperCase();
   const lang = progress.lang;
   const [open, setOpen] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export default function Learn() {
   const status = (l: LessonMeta) =>
     l.id in progress.completed
       ? 'done'
-      : !isUnlocked(l.id, progress.completed, progress.startAt)
+      : !openAll && !isUnlocked(l.id, progress.completed, progress.startAt)
         ? 'locked'
         : l.lesson
           ? 'open'

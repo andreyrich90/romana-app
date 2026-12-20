@@ -17,7 +17,7 @@ import {
   unitPct,
 } from '../../content/life';
 import { usePalette } from '../../lib/theme';
-import { useLifeCourse } from '../../state/lifeCourse';
+import { useLifeCourse, useOpenAll } from '../../state/lifeCourse';
 import { useProgress } from '../../state/progress';
 
 const UI = {
@@ -75,6 +75,7 @@ export default function CourseScreen() {
   const insets = useSafeAreaInsets();
   const { progress, setLang } = useProgress();
   const course = useLifeCourse();
+  const openAll = useOpenAll();
   const premium = course.access;
   const lang = progress.lang;
   const ui = UI[lang];
@@ -135,7 +136,7 @@ export default function CourseScreen() {
 
       {LIFE.map((m, mi) => {
         const planned = !m.units.length;
-        const open = moduleOpen(done, mi);
+        const open = openAll || moduleOpen(done, mi);
         const expanded = openModule === m.id && !planned;
         return (
           <View key={m.id} style={[s.module, { backgroundColor: c.surface, borderColor: c.line }]}>
