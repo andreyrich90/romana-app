@@ -10,6 +10,7 @@ import { m4u2 } from './m4u2';
 import { m5u1 } from './m5u1';
 import { m5u2 } from './m5u2';
 import { m6u1 } from './m6u1';
+import { m6u2 } from './m6u2';
 import type { LifeLesson, LifeModule, LifeUnit } from './types';
 
 export * from './types';
@@ -52,7 +53,7 @@ export const LIFE: LifeModule[] = [
     id: 'm6',
     title: b('Общение и отдых', 'Спілкування й відпочинок'),
     summary: b('Гости, ресторан, праздники, поездки, отель, горы и море.', 'Гості, ресторан, свята, поїздки, готель, гори й море.'),
-    units: [m6u1],
+    units: [m6u1, m6u2],
   },
 ];
 
