@@ -7,6 +7,7 @@ import { m3u1 } from './m3u1';
 import { m3u2 } from './m3u2';
 import { m4u1 } from './m4u1';
 import { m4u2 } from './m4u2';
+import { m5u1 } from './m5u1';
 import type { LifeLesson, LifeModule, LifeUnit } from './types';
 
 export * from './types';
@@ -38,6 +39,12 @@ export const LIFE: LifeModule[] = [
     title: b('Дом и город', 'Дім і місто'),
     summary: b('Аренда, коммунальные, банк, транспорт, магазины.', 'Оренда, комунальні, банк, транспорт, магазини.'),
     units: [m4u1, m4u2],
+  },
+  {
+    id: 'm5',
+    title: b('Документы и учреждения', 'Документи й установи'),
+    summary: b('Переводы и нотариус, продление документов, права, примария, почта и налоговая.', 'Переклади й нотаріус, продовження документів, посвідчення водія, примерія, пошта й податкова.'),
+    units: [m5u1],
   },
 ];
 
